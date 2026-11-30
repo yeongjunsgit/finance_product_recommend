@@ -1,0 +1,112 @@
+{
+  "checked_date_kst": "2026-11-26",
+  "engine": "PGlite in-memory PostgreSQL",
+  "schema_sha256": "6ae1fb3f74df1b71f6d47b79a376aaabee6f290205d8b08a224a692e2ca772bc",
+  "pglite_version": "0.6.0",
+  "checks": [
+    {
+      "name": "Create all tables, foreign keys, indexes and comments from schema.sql",
+      "status": "PASS"
+    },
+    {
+      "name": "Insert connected public, private, RAG and recommendation sample graph",
+      "status": "PASS"
+    },
+    {
+      "name": "Email is optional and shared email does not merge users",
+      "status": "PASS"
+    },
+    {
+      "name": "External account cannot be linked to two users",
+      "status": "PASS"
+    },
+    {
+      "name": "One account per provider per user",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown OAuth member is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown OAuth provider is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "OIDC provider requires issuer",
+      "status": "PASS"
+    },
+    {
+      "name": "One provider configuration per OIDC issuer",
+      "status": "PASS"
+    },
+    {
+      "name": "Referenced provider deletion is restricted",
+      "status": "PASS"
+    },
+    {
+      "name": "Subjects are case sensitive and scoped to the provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative condition amount rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Product identity composite uniqueness",
+      "status": "PASS"
+    },
+    {
+      "name": "Same-scope page attempt uniqueness",
+      "status": "PASS"
+    },
+    {
+      "name": "A retried page can be stored with a different attempt number",
+      "status": "PASS"
+    },
+    {
+      "name": "Another consultation condition cannot become current",
+      "status": "PASS"
+    },
+    {
+      "name": "Recommendation cannot use another consultation condition",
+      "status": "PASS"
+    },
+    {
+      "name": "Only one pending proposal per consultation",
+      "status": "PASS"
+    },
+    {
+      "name": "Candidate cannot reference option from another product version",
+      "status": "PASS"
+    },
+    {
+      "name": "Retrieval evidence cannot use chunk from another product version",
+      "status": "PASS"
+    },
+    {
+      "name": "Claim cannot cite evidence from another recommendation",
+      "status": "PASS"
+    },
+    {
+      "name": "Source history protected by RESTRICT",
+      "status": "PASS"
+    },
+    {
+      "name": "Source absence preserves historical recommendation and options",
+      "status": "PASS"
+    },
+    {
+      "name": "Member deletion cascades private graph but preserves public and other-member data",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "Not deployed to a standalone PostgreSQL 19 server.",
+    "No authenticated Finlife ingestion, application authorization, concurrency or AI accuracy tested."
+  ],
+  "postgresql_version": "PostgreSQL 19.0 (PGlite 0.6.0) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+  "table_count": 37,
+  "status": "PASS",
+  "check_count": 24
+}

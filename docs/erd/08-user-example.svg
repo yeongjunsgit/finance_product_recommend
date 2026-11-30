@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="590" viewBox="0 0 1700 590">
+<rect width="100%" height="100%" fill="#151A23"/>
+<g font-family="Malgun Gothic, sans-serif">
+<text x="60" y="66" font-size="34" font-weight="bold" fill="#E5EAF2">users | 회원 테이블 예시</text>
+<text x="62" y="120" font-size="18" font-weight="normal" fill="#A8B6CB">모든 테이블은 같은 형식으로 정의했습니다. 상세 제약은 ERD_설계서.md를 참조하세요.</text>
+<rect x="60" y="175" width="1550" height="48" fill="#222B3A" stroke="#444F61"/>
+<text x="72" y="205" font-size="23" font-weight="bold" fill="#E5EAF2">users  |  회원</text>
+<rect x="60" y="223" width="1550" height="32" fill="#4B3828" stroke="#444F61"/>
+<text x="67" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">키</text>
+<text x="142" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">한글명</text>
+<text x="292" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">컬럼</text>
+<text x="602" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">자료형</text>
+<text x="812" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">NULL</text>
+<text x="912" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">기본값</text>
+<text x="1077" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">설명</text>
+<rect x="60" y="255" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="277" font-size="17" font-weight="normal" fill="#FFCF57">PK</text>
+<line x1="60" y1="255" x2="60" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">회원 ID</text>
+<line x1="135" y1="255" x2="135" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">id</text>
+<line x1="285" y1="255" x2="285" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="255" x2="595" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="255" x2="805" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">IDENTITY</text>
+<line x1="905" y1="255" x2="905" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">브라우저 ID만으로 소유권 인정 금지</text>
+<line x1="1070" y1="255" x2="1070" y2="289" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="289" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="311" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="289" x2="60" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">연락용 이메일</text>
+<line x1="135" y1="289" x2="135" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">email</text>
+<line x1="285" y1="289" x2="285" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="289" x2="595" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="289" x2="805" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="289" x2="905" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">선택 정보; 로그인 식별자 아님; 중복 허용</text>
+<line x1="1070" y1="289" x2="1070" y2="323" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="323" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="345" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="323" x2="60" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">닉네임</text>
+<line x1="135" y1="323" x2="135" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">nickname</text>
+<line x1="285" y1="323" x2="285" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(80)</text>
+<line x1="595" y1="323" x2="595" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="323" x2="805" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="323" x2="905" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">표시명; 동명이인 허용</text>
+<line x1="1070" y1="323" x2="1070" y2="357" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="357" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="379" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="357" x2="60" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">역할</text>
+<line x1="135" y1="357" x2="135" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">role</text>
+<line x1="285" y1="357" x2="285" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(16)</text>
+<line x1="595" y1="357" x2="595" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="357" x2="805" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;USER&#x27;</text>
+<line x1="905" y1="357" x2="905" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">USER / ADMIN</text>
+<line x1="1070" y1="357" x2="1070" y2="391" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="391" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="413" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="391" x2="60" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">회원 상태</text>
+<line x1="135" y1="391" x2="135" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">status</text>
+<line x1="285" y1="391" x2="285" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(16)</text>
+<line x1="595" y1="391" x2="595" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="391" x2="805" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;ACTIVE&#x27;</text>
+<line x1="905" y1="391" x2="905" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">ACTIVE / BLOCKED</text>
+<line x1="1070" y1="391" x2="1070" y2="425" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="425" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="447" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="425" x2="60" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">생성 시각</text>
+<line x1="135" y1="425" x2="135" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">created_at</text>
+<line x1="285" y1="425" x2="285" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="595" y1="425" x2="595" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="425" x2="805" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">now()</text>
+<line x1="905" y1="425" x2="905" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">가입 시각</text>
+<line x1="1070" y1="425" x2="1070" y2="459" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="459" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="481" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="459" x2="60" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">수정 시각</text>
+<line x1="135" y1="459" x2="135" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">updated_at</text>
+<line x1="285" y1="459" x2="285" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="595" y1="459" x2="595" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="459" x2="805" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">now()</text>
+<line x1="905" y1="459" x2="905" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">UPDATE 시 서버가 갱신; 기본값만으로 자동 변경되지 않음</text>
+<line x1="1070" y1="459" x2="1070" y2="493" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="493" width="1550" height="42" fill="#172A31" stroke="#444F61"/>
+<text x="72" y="518" font-size="17" font-weight="normal" fill="#A2E1D7">CHECK 3개: 전체 식은 설계서·DDL 참조</text>
+</g></svg>

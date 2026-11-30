@@ -1,0 +1,4576 @@
+[
+  {
+    "name": "collection_scopes",
+    "label": "수집 범위",
+    "group": "collection",
+    "purpose": "동일 범위의 정상 수집본끼리 비교하기 위한 기준",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "수집 범위 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 식별자"
+      },
+      {
+        "key": "UQ",
+        "label": "범위 키",
+        "name": "scope_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "출처·상품군·권역·필터·기간을 정규화한 식별값"
+      },
+      {
+        "key": "",
+        "label": "출처",
+        "name": "source_key",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "default": null,
+        "comment": "FINLIFE 또는 연금 엔드포인트 식별"
+      },
+      {
+        "key": "",
+        "label": "상품군",
+        "name": "product_type",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "7개 상품군 코드"
+      },
+      {
+        "key": "",
+        "label": "권역",
+        "name": "region_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "미적용은 ALL; 출처별 코드를 문자열로 보존"
+      },
+      {
+        "key": "",
+        "label": "조회 기간 키",
+        "name": "period_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "CURRENT 또는 YYYY-Qn 등 수집 범위"
+      },
+      {
+        "key": "",
+        "label": "요청 조건",
+        "name": "request_template",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "인증키를 제외한 필터·요청 조건"
+      },
+      {
+        "key": "",
+        "label": "수집 사용",
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "default": "true",
+        "comment": "09:00 스케줄은 서버 운영 설정"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "절대 시각; 화면에서 한국 시간으로 표시"
+      }
+    ],
+    "unique": [
+      "scope_key"
+    ],
+    "checks": [
+      "jsonb_typeof(request_template) = 'object'",
+      "product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION')"
+    ],
+    "indexes": [],
+    "notes": [
+      "같은 상품을 포함하는 범위가 겹치면 미등재를 전역 판매 종료로 합치지 않는다. 범위별 현재 상태를 관리한다."
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "collection_runs",
+    "label": "수집 실행",
+    "group": "collection",
+    "purpose": "한 수집 범위의 전체 페이지 수집·검토·공개 상태",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "수집 실행 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "범위별 실행 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "수집 범위",
+        "name": "scope_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "collection_scopes 참조"
+      },
+      {
+        "key": "",
+        "label": "작업 상태",
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'RUNNING'",
+        "comment": "RUNNING / SUCCEEDED / FAILED / REVIEW"
+      },
+      {
+        "key": "",
+        "label": "예상 페이지 수",
+        "name": "expected_pages",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "첫 응답 이후 알 수 있음; 무페이지 API는 규칙으로 정의"
+      },
+      {
+        "key": "",
+        "label": "원천 전체 건수",
+        "name": "expected_records",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "상품 수인지 옵션 수인지 출처별 검증"
+      },
+      {
+        "key": "",
+        "label": "수집 검사 결과",
+        "name": "validation_report",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "누락·중복·건수 변화·검토 사유"
+      },
+      {
+        "key": "",
+        "label": "공개 상태",
+        "name": "publication_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'HOLD'",
+        "comment": "HOLD / PUBLISHED / REJECTED"
+      },
+      {
+        "key": "",
+        "label": "파서 버전",
+        "name": "parser_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "출처별 변환 규칙 버전"
+      },
+      {
+        "key": "",
+        "label": "시작 시각",
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "실행 시작"
+      },
+      {
+        "key": "",
+        "label": "종료 시각",
+        "name": "finished_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "완료·실패 후 기록"
+      },
+      {
+        "key": "",
+        "label": "공개 시각",
+        "name": "published_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "추천용 수집본 승인 시각"
+      }
+    ],
+    "unique": [
+      "id, scope_id"
+    ],
+    "checks": [
+      "status IN ('RUNNING', 'SUCCEEDED', 'FAILED', 'REVIEW')",
+      "publication_status IN ('HOLD', 'PUBLISHED', 'REJECTED')",
+      "expected_pages IS NULL OR expected_pages >= 0",
+      "expected_records IS NULL OR expected_records >= 0",
+      "finished_at IS NULL OR finished_at >= started_at",
+      "publication_status <> 'PUBLISHED' OR (status = 'SUCCEEDED' AND published_at IS NOT NULL AND finished_at IS NOT NULL)",
+      "jsonb_typeof(validation_report) = 'object'"
+    ],
+    "indexes": [
+      "(scope_id, started_at DESC)"
+    ],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "scope_id"
+        ],
+        "parent": "collection_scopes",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "collection_pages",
+    "label": "페이지 요청·원문",
+    "group": "collection",
+    "purpose": "실패·재시도까지 포함한 페이지별 요청과 원문 기록",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "요청 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "각 재시도는 별도 행"
+      },
+      {
+        "key": "FK",
+        "label": "수집 실행",
+        "name": "run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "collection_runs 참조"
+      },
+      {
+        "key": "UQ",
+        "label": "요청 페이지",
+        "name": "page_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "페이지 없는 출처는 내부적으로 1 사용"
+      },
+      {
+        "key": "UQ",
+        "label": "시도 번호",
+        "name": "attempt_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": "1",
+        "comment": "동일 실행·페이지의 재시도 번호"
+      },
+      {
+        "key": "",
+        "label": "요청 상태",
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'RUNNING'",
+        "comment": "RUNNING / VALID / FAILED / REVIEW"
+      },
+      {
+        "key": "",
+        "label": "HTTP 상태",
+        "name": "http_status",
+        "type": "SMALLINT",
+        "nullable": true,
+        "default": null,
+        "comment": "타임아웃이면 NULL"
+      },
+      {
+        "key": "",
+        "label": "API 오류 코드",
+        "name": "api_error_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 코드; HTTP 200만으로 성공 아님"
+      },
+      {
+        "key": "",
+        "label": "응답 페이지",
+        "name": "response_page_no",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "실제 받은 페이지"
+      },
+      {
+        "key": "",
+        "label": "최대 페이지",
+        "name": "max_page_no",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "응답 원문과 함께 보존"
+      },
+      {
+        "key": "",
+        "label": "수신 상품 수",
+        "name": "record_count",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "baseList 등의 행 수; 옵션 수와 분리"
+      },
+      {
+        "key": "",
+        "label": "원문 해시",
+        "name": "payload_hash",
+        "type": "CHAR(64)",
+        "nullable": true,
+        "default": null,
+        "comment": "원문 무결성 비교용 SHA-256"
+      },
+      {
+        "key": "",
+        "label": "원문 JSON",
+        "name": "raw_payload",
+        "type": "JSONB",
+        "nullable": true,
+        "default": null,
+        "comment": "JSON을 해석한 경우; 실패 HTML은 raw_body"
+      },
+      {
+        "key": "",
+        "label": "원문 문자열",
+        "name": "raw_body",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "파싱 전 문자열; 키·민감 헤더 저장 금지"
+      },
+      {
+        "key": "",
+        "label": "오류 요약",
+        "name": "error_summary",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "비밀값 제거한 오류"
+      },
+      {
+        "key": "",
+        "label": "요청 시각",
+        "name": "requested_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "최초 요청·재시도 구분"
+      },
+      {
+        "key": "",
+        "label": "응답 시각",
+        "name": "received_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "미수신이면 NULL"
+      }
+    ],
+    "unique": [
+      "run_id, page_no, attempt_no",
+      "id, run_id"
+    ],
+    "checks": [
+      "page_no > 0",
+      "attempt_no > 0",
+      "status IN ('RUNNING', 'VALID', 'FAILED', 'REVIEW')",
+      "http_status IS NULL OR http_status BETWEEN 100 AND 599",
+      "record_count IS NULL OR record_count >= 0",
+      "status <> 'VALID' OR raw_payload IS NOT NULL",
+      "payload_hash ~ '^[0-9a-f]{64}$'"
+    ],
+    "indexes": [],
+    "notes": [
+      "상태별 필수 필드와 요청/응답 페이지 일치·전체 페이지 완전성은 출처별 서버 검사로 승인한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "run_id"
+        ],
+        "parent": "collection_runs",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "institutions",
+    "label": "금융회사",
+    "group": "catalog",
+    "purpose": "출처별 금융회사 코드와 이름",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "금융회사 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "공통 내부 식별자"
+      },
+      {
+        "key": "UQ",
+        "label": "출처",
+        "name": "source_key",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "default": null,
+        "comment": "출처별 코드 공간"
+      },
+      {
+        "key": "UQ",
+        "label": "외부 회사 코드",
+        "name": "external_code",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "앞자리 0 보존; 연금은 검토된 내부 매핑 키 사용 가능"
+      },
+      {
+        "key": "",
+        "label": "금융회사명",
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "현재 표시명"
+      },
+      {
+        "key": "",
+        "label": "식별 확인 상태",
+        "name": "identity_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'UNVERIFIED'",
+        "comment": "UNVERIFIED / VERIFIED; 이름만으로 출처 간 병합 금지"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "내부 기록"
+      }
+    ],
+    "unique": [
+      "source_key, external_code",
+      "id, source_key"
+    ],
+    "checks": [
+      "identity_status IN ('UNVERIFIED', 'VERIFIED')"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": []
+  },
+  {
+    "name": "products",
+    "label": "상품 식별",
+    "group": "catalog",
+    "purpose": "상품의 지속적인 식별 정보; 조건은 버전 테이블에 저장",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "상품 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "추천·근거의 공통 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "금융회사",
+        "name": "institution_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "출처가 같은 회사와 연결"
+      },
+      {
+        "key": "FK",
+        "label": "출처",
+        "name": "source_key",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "default": null,
+        "comment": "institutions와 복합 FK"
+      },
+      {
+        "key": "UQ",
+        "label": "상품군",
+        "name": "product_type",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "예금·적금·대출 4종·연금저축"
+      },
+      {
+        "key": "UQ",
+        "label": "외부 상품 키",
+        "name": "external_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "공식 상품코드 또는 수동 검토한 출처별 키"
+      },
+      {
+        "key": "",
+        "label": "식별 확인 상태",
+        "name": "identity_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'UNVERIFIED'",
+        "comment": "실응답 식별 검증 전 추천 공개 보류"
+      },
+      {
+        "key": "",
+        "label": "최초 발견 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "미등재라도 행 삭제하지 않음"
+      }
+    ],
+    "unique": [
+      "institution_id, source_key, product_type, external_key"
+    ],
+    "checks": [
+      "product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION')",
+      "identity_status IN ('UNVERIFIED', 'VERIFIED')"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "institution_id",
+          "source_key"
+        ],
+        "parent": "institutions",
+        "target": [
+          "id",
+          "source_key"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "product_versions",
+    "label": "상품 조건 버전",
+    "group": "catalog",
+    "purpose": "기본 조건과 전체 옵션 집합의 변경을 보존하는 불변 버전",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "상품 버전 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "과거 추천이 직접 참조"
+      },
+      {
+        "key": "FK",
+        "label": "상품",
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "products 참조"
+      },
+      {
+        "key": "UQ",
+        "label": "버전 번호",
+        "name": "version_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "상품별 1부터 증가"
+      },
+      {
+        "key": "",
+        "label": "내용 해시",
+        "name": "content_hash",
+        "type": "CHAR(64)",
+        "nullable": false,
+        "default": null,
+        "comment": "기본 정보·전체 옵션·시점의 정규화 해시"
+      },
+      {
+        "key": "",
+        "label": "파서 버전",
+        "name": "parser_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "파서 변경 시 같은 원문도 재변환 가능"
+      },
+      {
+        "key": "",
+        "label": "상품명",
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "당시 표시명"
+      },
+      {
+        "key": "",
+        "label": "공시월",
+        "name": "disclosure_month",
+        "type": "CHAR(6)",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 YYYYMM; 없는 출처는 NULL"
+      },
+      {
+        "key": "",
+        "label": "공시 시작일",
+        "name": "disclosure_start_on",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "개인 가입일이 아님"
+      },
+      {
+        "key": "",
+        "label": "공시 종료일",
+        "name": "disclosure_end_on",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "실제 판매 종료를 자동 단정하지 않음"
+      },
+      {
+        "key": "",
+        "label": "기준일",
+        "name": "source_as_of",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "연금 기준 분기 등은 원문에도 보존"
+      },
+      {
+        "key": "",
+        "label": "원천 제출 시각",
+        "name": "source_submitted_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 시간대 확인 전 절대 시각으로 임의 해석 금지"
+      },
+      {
+        "key": "",
+        "label": "기본 원문",
+        "name": "base_payload",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "상품별 base 정보; 변환 전 값 보존"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "변경 없는 매일 수집은 기존 버전 재사용"
+      }
+    ],
+    "unique": [
+      "product_id, version_no",
+      "product_id, content_hash, parser_version",
+      "id, product_id"
+    ],
+    "checks": [
+      "version_no > 0",
+      "jsonb_typeof(base_payload) = 'object'",
+      "disclosure_month IS NULL OR disclosure_month ~ '^[0-9]{4}(0[1-9]|1[0-2])$'",
+      "disclosure_end_on IS NULL OR disclosure_start_on IS NULL OR disclosure_end_on >= disclosure_start_on",
+      "content_hash ~ '^[0-9a-f]{64}$'"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_id"
+        ],
+        "parent": "products",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "product_options",
+    "label": "버전별 상품 옵션",
+    "group": "catalog",
+    "purpose": "같은 상품의 기간·상환·금리 방식 또는 관측 단위를 분리",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "옵션 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "해당 상품 버전 내 비교 단위"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "product_versions 참조"
+      },
+      {
+        "key": "UQ",
+        "label": "옵션 키",
+        "name": "option_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "기간·방식 등으로 구성; 금리·수집일을 키에 넣지 않음"
+      },
+      {
+        "key": "",
+        "label": "옵션 유형",
+        "name": "option_kind",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "SAVINGS / LOAN / CREDIT / PENSION"
+      },
+      {
+        "key": "",
+        "label": "옵션 원문",
+        "name": "raw_payload",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "출처 옵션 원문 보존"
+      }
+    ],
+    "unique": [
+      "product_version_id, option_key",
+      "id, product_version_id"
+    ],
+    "checks": [
+      "option_kind IN ('SAVINGS', 'LOAN', 'CREDIT', 'PENSION')",
+      "jsonb_typeof(raw_payload) = 'object'"
+    ],
+    "indexes": [],
+    "notes": [
+      "버전 간 옵션은 option_key로 비교한다. 개인사업자 식별 차원은 실응답 검증이 필요하다. 연금은 명세에 맞는 관측 단위 키를 사용한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "collection_observations",
+    "label": "수집별 상품 관측",
+    "group": "catalog",
+    "purpose": "수집 실행에서 실제로 발견한 상품과 조건 버전",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "수집 실행",
+        "name": "run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "collection_runs 참조"
+      },
+      {
+        "key": "PK,FK",
+        "label": "상품",
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "product_versions와 복합 FK"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "이번 수집에서 본 조건 버전"
+      },
+      {
+        "key": "FK",
+        "label": "원문 요청",
+        "name": "page_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "동일 실행의 페이지 요청"
+      },
+      {
+        "key": "",
+        "label": "관측 시각",
+        "name": "observed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "그 버전을 다시 확인한 시각"
+      }
+    ],
+    "unique": [
+      "run_id, product_id, product_version_id"
+    ],
+    "checks": [],
+    "indexes": [],
+    "notes": [
+      "동일 실행의 중복 상품은 수집 단계에서 검토한다. UNIQUE 충돌을 임의 덮어쓰기로 처리하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "run_id"
+        ],
+        "parent": "collection_runs",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "product_version_id",
+          "product_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id",
+          "product_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "page_id",
+          "run_id"
+        ],
+        "parent": "collection_pages",
+        "target": [
+          "id",
+          "run_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "scope_product_states",
+    "label": "범위별 현재 등재 상태",
+    "group": "catalog",
+    "purpose": "승인된 정상 수집을 기준으로 갱신하는 현재 상태",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "수집 범위",
+        "name": "scope_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 범위끼리 미등재 판단"
+      },
+      {
+        "key": "PK,FK",
+        "label": "상품",
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "물리 삭제 대신 상태 변경"
+      },
+      {
+        "key": "FK",
+        "label": "마지막 확인 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "미등재여도 과거 버전 유지"
+      },
+      {
+        "key": "FK",
+        "label": "마지막 관측 실행",
+        "name": "last_seen_run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 범위의 실행"
+      },
+      {
+        "key": "FK",
+        "label": "최종 판정 실행",
+        "name": "evaluated_run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "등재·미등재를 결정한 정상 실행"
+      },
+      {
+        "key": "",
+        "label": "등재 상태",
+        "name": "listing_status",
+        "type": "VARCHAR(12)",
+        "nullable": false,
+        "default": null,
+        "comment": "PRESENT / ABSENT"
+      },
+      {
+        "key": "",
+        "label": "마지막 관측 시각",
+        "name": "last_seen_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": null,
+        "comment": "실제로 다시 본 시각"
+      },
+      {
+        "key": "",
+        "label": "판정 시각",
+        "name": "evaluated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": null,
+        "comment": "최신 정상 실행으로 판정한 시각"
+      }
+    ],
+    "unique": [],
+    "checks": [
+      "listing_status IN ('PRESENT', 'ABSENT')",
+      "evaluated_at >= last_seen_at"
+    ],
+    "indexes": [
+      "(scope_id, listing_status)"
+    ],
+    "notes": [
+      "PRESENT도 최신 판매·개인 가입 가능을 보장하지 않는다. 수집 실패는 이 행을 ABSENT로 바꾸지 않는다. 공개·미등재 판정은 실행 상태와 함께 한 트랜잭션으로 처리한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "scope_id"
+        ],
+        "parent": "collection_scopes",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "product_id"
+        ],
+        "parent": "products",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "product_version_id",
+          "product_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id",
+          "product_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "last_seen_run_id",
+          "scope_id"
+        ],
+        "parent": "collection_runs",
+        "target": [
+          "id",
+          "scope_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "evaluated_run_id",
+          "scope_id"
+        ],
+        "parent": "collection_runs",
+        "target": [
+          "id",
+          "scope_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "last_seen_run_id",
+          "product_id",
+          "product_version_id"
+        ],
+        "parent": "collection_observations",
+        "target": [
+          "run_id",
+          "product_id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "product_channels",
+    "label": "공식 가입·상담 경로",
+    "group": "catalog",
+    "purpose": "공시 가입방법과 별개로 검토한 공식 채널",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "채널 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "상품",
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 상품의 공식 안내 경로"
+      },
+      {
+        "key": "UQ",
+        "label": "채널 키",
+        "name": "channel_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "상품별 안정된 내부 키"
+      },
+      {
+        "key": "",
+        "label": "채널 종류",
+        "name": "channel_type",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "WEB / APP / BRANCH"
+      },
+      {
+        "key": "",
+        "label": "표시명",
+        "name": "label",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "은행 대표 홈페이지인지 상품 상세인지 명시"
+      },
+      {
+        "key": "",
+        "label": "공식 URL",
+        "name": "url",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "영업점 안내는 URL 없이 허용"
+      },
+      {
+        "key": "",
+        "label": "안내 내용",
+        "name": "instructions",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "앱·대표 페이지 이동 후 추가 탐색 안내"
+      },
+      {
+        "key": "",
+        "label": "근거 URL",
+        "name": "evidence_url",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "공식 채널 확인에 사용한 출처"
+      },
+      {
+        "key": "",
+        "label": "검토 상태",
+        "name": "verification_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'UNVERIFIED'",
+        "comment": "UNVERIFIED / VERIFIED / REJECTED"
+      },
+      {
+        "key": "",
+        "label": "확인 시각",
+        "name": "verified_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "검토 완료 시각"
+      }
+    ],
+    "unique": [
+      "product_id, channel_key"
+    ],
+    "checks": [
+      "channel_type IN ('WEB', 'APP', 'BRANCH')",
+      "verification_status IN ('UNVERIFIED', 'VERIFIED', 'REJECTED')",
+      "channel_type = 'BRANCH' OR url IS NOT NULL",
+      "verification_status <> 'VERIFIED' OR (verified_at IS NOT NULL AND evidence_url IS NOT NULL)"
+    ],
+    "indexes": [],
+    "notes": [
+      "URL 형식만으로 공식성을 인정하지 않는다. 서버의 허용 출처·링크 검토가 필요하다. 링크 이동은 가입 완료가 아니다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_id"
+        ],
+        "parent": "products",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "savings_product_terms",
+    "label": "예·적금 기본 조건",
+    "group": "terms",
+    "purpose": "예금·적금 상품 버전의 가입·우대·한도 원문",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "예금·적금만 연결"
+      },
+      {
+        "key": "",
+        "label": "가입 제한 코드",
+        "name": "join_restriction_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 코드; 결측을 제한 없음으로 채우지 않음"
+      },
+      {
+        "key": "",
+        "label": "가입 대상",
+        "name": "join_member_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "우대조건",
+        "name": "special_condition_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문; 세부 논리·한도 유지"
+      },
+      {
+        "key": "",
+        "label": "유의사항",
+        "name": "notes_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "만기 후 이율",
+        "name": "after_maturity_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "기간별 수식·참조 원문"
+      },
+      {
+        "key": "",
+        "label": "최고 한도(원)",
+        "name": "max_limit_won",
+        "type": "NUMERIC(20,0)",
+        "nullable": true,
+        "default": null,
+        "comment": "한도 의미를 실응답으로 확인; NULL과 0 구분"
+      },
+      {
+        "key": "",
+        "label": "가입 방법",
+        "name": "join_way_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "공식 가입 URL과 구분"
+      }
+    ],
+    "unique": [],
+    "checks": [
+      "max_limit_won IS NULL OR max_limit_won >= 0"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "savings_option_terms",
+    "label": "예·적금 옵션 금리",
+    "group": "terms",
+    "purpose": "기간별 금리와 적립 방식을 정확한 십진수로 보존",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "옵션",
+        "name": "option_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "product_options 참조"
+      },
+      {
+        "key": "",
+        "label": "기간(개월)",
+        "name": "term_months",
+        "type": "SMALLINT",
+        "nullable": false,
+        "default": null,
+        "comment": "정수 개월"
+      },
+      {
+        "key": "",
+        "label": "이자 유형",
+        "name": "interest_type_code",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "단리·복리 등 원천 코드"
+      },
+      {
+        "key": "",
+        "label": "적립 유형",
+        "name": "reserve_type_code",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "적금 정액·자유; 예금은 N/A"
+      },
+      {
+        "key": "",
+        "label": "기본금리(%)",
+        "name": "base_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "연 이율; 3.5는 3.5%; 결측은 NULL"
+      },
+      {
+        "key": "",
+        "label": "최고 우대금리(%)",
+        "name": "max_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "우대 포함 최고금리; 기본금리에 다시 더하지 않음"
+      }
+    ],
+    "unique": [],
+    "checks": [
+      "term_months > 0"
+    ],
+    "indexes": [
+      "(term_months, base_rate_pct DESC)"
+    ],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "option_id"
+        ],
+        "parent": "product_options",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "loan_product_terms",
+    "label": "대출 기본 조건",
+    "group": "terms",
+    "purpose": "대출군별 제공 범위를 구분해 문장 조건 보존",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "대출 4종"
+      },
+      {
+        "key": "",
+        "label": "가입 방법",
+        "name": "join_way_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "부대비용",
+        "name": "incidental_cost_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문; 미확인 비용을 0으로 계산하지 않음"
+      },
+      {
+        "key": "",
+        "label": "중도상환수수료",
+        "name": "early_repayment_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "적용 기간·면제·상한 보존"
+      },
+      {
+        "key": "",
+        "label": "연체이율",
+        "name": "overdue_rate_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "한도 설명",
+        "name": "limit_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "loan_lmt 또는 사업자 한도"
+      },
+      {
+        "key": "",
+        "label": "한도 세부",
+        "name": "limit_detail_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "사업자 세부요건"
+      },
+      {
+        "key": "",
+        "label": "가입조건",
+        "name": "eligibility_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "사업자 join_deny는 예금 제한 코드와 구분"
+      },
+      {
+        "key": "",
+        "label": "가입조건 세부",
+        "name": "eligibility_detail_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "해당 API가 제공할 때만 저장"
+      },
+      {
+        "key": "",
+        "label": "우대금리 설명",
+        "name": "special_rate_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "사업자 spcl_rate"
+      },
+      {
+        "key": "",
+        "label": "자금 용도",
+        "name": "purpose_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "사업자 use_way"
+      },
+      {
+        "key": "",
+        "label": "대출기간",
+        "name": "term_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원천이 제공할 때만 저장"
+      },
+      {
+        "key": "",
+        "label": "대출 종류",
+        "name": "loan_category_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "신용대출·사업자 유형의 출처별 코드"
+      },
+      {
+        "key": "",
+        "label": "신용평가회사",
+        "name": "cb_name",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "KCB·NICE 임의 환산 금지"
+      }
+    ],
+    "unique": [],
+    "checks": [],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "loan_option_terms",
+    "label": "대출 옵션 금리",
+    "group": "terms",
+    "purpose": "담보·상환·금리 방식별 범위 금리",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "옵션",
+        "name": "option_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "주담대·전세·사업자 범위 옵션"
+      },
+      {
+        "key": "",
+        "label": "담보 유형",
+        "name": "collateral_type_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "전세 등 미제공 유형은 NULL"
+      },
+      {
+        "key": "",
+        "label": "상환 유형",
+        "name": "repayment_type_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 방식끼리 비교"
+      },
+      {
+        "key": "",
+        "label": "금리 유형",
+        "name": "rate_type_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "고정·변동 등 원천 코드"
+      },
+      {
+        "key": "",
+        "label": "최저금리(%)",
+        "name": "min_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "공시 금리; 개인 승인금리 아님"
+      },
+      {
+        "key": "",
+        "label": "최고금리(%)",
+        "name": "max_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "결측은 NULL"
+      },
+      {
+        "key": "",
+        "label": "전월 평균금리(%)",
+        "name": "avg_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "범위금리와 구분"
+      }
+    ],
+    "unique": [],
+    "checks": [],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "option_id"
+        ],
+        "parent": "product_options",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "credit_rate_points",
+    "label": "점수 구간별 금리",
+    "group": "terms",
+    "purpose": "신용·사업자의 금리 지표와 신용 구간을 행으로 저장",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "금리점 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "옵션",
+        "name": "option_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "신용·사업자 해당 옵션"
+      },
+      {
+        "key": "UQ",
+        "label": "금리 지표",
+        "name": "rate_kind",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "LEND / BASE / ADD / ADJUST"
+      },
+      {
+        "key": "UQ",
+        "label": "구간 키",
+        "name": "band_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "출처별 구간 또는 AVG"
+      },
+      {
+        "key": "",
+        "label": "점수 하한",
+        "name": "score_lower",
+        "type": "SMALLINT",
+        "nullable": true,
+        "default": null,
+        "comment": "미확정·평균은 NULL"
+      },
+      {
+        "key": "",
+        "label": "점수 상한",
+        "name": "score_upper",
+        "type": "SMALLINT",
+        "nullable": true,
+        "default": null,
+        "comment": "평가사 기준과 함께 사용"
+      },
+      {
+        "key": "",
+        "label": "금리(%)",
+        "name": "rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "구성 금리는 음수 가능; 0과 결측 구분"
+      },
+      {
+        "key": "",
+        "label": "원천 필드",
+        "name": "source_field",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "crdt_grad_4 등 매핑 근거"
+      }
+    ],
+    "unique": [
+      "option_id, rate_kind, band_key"
+    ],
+    "checks": [
+      "rate_kind IN ('LEND', 'BASE', 'ADD', 'ADJUST')",
+      "score_lower IS NULL OR score_lower BETWEEN 0 AND 1000",
+      "score_upper IS NULL OR score_upper BETWEEN 0 AND 1000",
+      "score_lower IS NULL OR score_upper IS NULL OR score_lower <= score_upper",
+      "band_key <> 'AVG' OR (score_lower IS NULL AND score_upper IS NULL)"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "option_id"
+        ],
+        "parent": "product_options",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "pension_product_terms",
+    "label": "연금저축 기본 조건(확장)",
+    "group": "terms",
+    "purpose": "별도 출처의 유형·판매·보장·수수료 구조",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "연금 확장; 기존 MVP 6종 범위는 유지"
+      },
+      {
+        "key": "",
+        "label": "최초 판매일",
+        "name": "launch_on",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "제공된 경우만 저장"
+      },
+      {
+        "key": "",
+        "label": "상품 유형",
+        "name": "pension_type_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 분류"
+      },
+      {
+        "key": "",
+        "label": "수령 방식",
+        "name": "receive_method_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원천 수령기간·방식"
+      },
+      {
+        "key": "",
+        "label": "수수료 구조",
+        "name": "fee_structure_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "판매 여부",
+        "name": "sales_status_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "불명확한 코드를 BOOLEAN으로 단정 금지"
+      },
+      {
+        "key": "",
+        "label": "원금 보장",
+        "name": "guarantee_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "유형·근거를 보존"
+      }
+    ],
+    "unique": [],
+    "checks": [],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "pension_metrics",
+    "label": "연금 관측 지표(확장)",
+    "group": "terms",
+    "purpose": "관측 수익률·수수료·적립금을 금리와 분리",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "지표 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "옵션",
+        "name": "option_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "관측 기준에 맞는 옵션"
+      },
+      {
+        "key": "UQ",
+        "label": "지표 키",
+        "name": "metric_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "원천·관측기간·시차를 포함한 비NULL 키"
+      },
+      {
+        "key": "",
+        "label": "지표 종류",
+        "name": "metric_kind",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "RETURN / FEE / RESERVE / PRINCIPAL"
+      },
+      {
+        "key": "",
+        "label": "관측 기준일",
+        "name": "observed_on",
+        "type": "DATE",
+        "nullable": false,
+        "default": null,
+        "comment": "분기 기준일 등"
+      },
+      {
+        "key": "",
+        "label": "관측 기간(개월)",
+        "name": "horizon_months",
+        "type": "SMALLINT",
+        "nullable": true,
+        "default": null,
+        "comment": "가입기간과 구분"
+      },
+      {
+        "key": "",
+        "label": "값",
+        "name": "value",
+        "type": "NUMERIC(24,8)",
+        "nullable": true,
+        "default": null,
+        "comment": "손실 수익률은 음수 가능"
+      },
+      {
+        "key": "",
+        "label": "단위",
+        "name": "unit_code",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "PCT / WON / 원천 검증 단위"
+      },
+      {
+        "key": "",
+        "label": "원천 필드",
+        "name": "source_field",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "신·구 명세의 같은 이름도 시차 구분"
+      }
+    ],
+    "unique": [
+      "option_id, metric_key"
+    ],
+    "checks": [
+      "metric_kind IN ('RETURN', 'FEE', 'RESERVE', 'PRINCIPAL')",
+      "horizon_months IS NULL OR horizon_months > 0"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "option_id"
+        ],
+        "parent": "product_options",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "pension_insurance_terms",
+    "label": "연금보험 공시 조건(확장)",
+    "group": "terms",
+    "purpose": "관측 수익률과 보험 공시·보증이율을 분리",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 연금보험 공시 버전"
+      },
+      {
+        "key": "",
+        "label": "공시이율(%)",
+        "name": "published_rate_pct",
+        "type": "NUMERIC(9,5)",
+        "nullable": true,
+        "default": null,
+        "comment": "기준일과 함께 해석"
+      },
+      {
+        "key": "",
+        "label": "보증이율 구조",
+        "name": "guaranteed_rate_schedule",
+        "type": "JSONB",
+        "nullable": true,
+        "default": null,
+        "comment": "기간별 차이를 잃지 않도록 정의된 JSON 구조 사용"
+      },
+      {
+        "key": "",
+        "label": "설계사 수수료",
+        "name": "fp_fee_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "대리점 수수료",
+        "name": "agent_fee_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문"
+      },
+      {
+        "key": "",
+        "label": "온라인 수수료",
+        "name": "online_fee_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "원문; 구분자는 규칙으로 처리"
+      }
+    ],
+    "unique": [],
+    "checks": [],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "normalization_results",
+    "label": "AI 문장 정제 실행",
+    "group": "ai",
+    "purpose": "공개 상품 문장만 처리한 정제 결과와 비용·검사 기록",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "정제 실행 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "재시도 이력 별도 행"
+      },
+      {
+        "key": "UQ",
+        "label": "정제 입력 해시",
+        "name": "input_hash",
+        "type": "CHAR(64)",
+        "nullable": false,
+        "default": null,
+        "comment": "문장+은행·상품군·참조 맥락의 해시"
+      },
+      {
+        "key": "",
+        "label": "정제 입력",
+        "name": "input_payload",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "개인 상담을 넣지 않는 공개 입력"
+      },
+      {
+        "key": "UQ",
+        "label": "정책 버전",
+        "name": "policy_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "분류·재처리 규칙"
+      },
+      {
+        "key": "UQ",
+        "label": "출력 구조 버전",
+        "name": "schema_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "조건 JSON 스키마 버전"
+      },
+      {
+        "key": "UQ",
+        "label": "모델 버전",
+        "name": "model_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "가능하면 모델 스냅샷 고정"
+      },
+      {
+        "key": "UQ",
+        "label": "시도 번호",
+        "name": "attempt_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": "1",
+        "comment": "같은 설정의 정제 재시도"
+      },
+      {
+        "key": "",
+        "label": "실행 상태",
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'QUEUED'",
+        "comment": "QUEUED / RUNNING / COMPLETED / FAILED"
+      },
+      {
+        "key": "",
+        "label": "형식 검사",
+        "name": "structure_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'NOT_CHECKED'",
+        "comment": "NOT_CHECKED / PASSED / FAILED"
+      },
+      {
+        "key": "",
+        "label": "의미 검토",
+        "name": "semantic_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'NOT_REVIEWED'",
+        "comment": "NOT_REVIEWED / APPROVED / REJECTED / NEEDS_REVIEW"
+      },
+      {
+        "key": "",
+        "label": "정제 출력",
+        "name": "output_json",
+        "type": "JSONB",
+        "nullable": true,
+        "default": null,
+        "comment": "공통 분류+세부 조건·상한·AND/OR·원문 근거"
+      },
+      {
+        "key": "",
+        "label": "검사 내역",
+        "name": "validation_report",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "검사 항목·사람/모델 검토 주체·근거·시각"
+      },
+      {
+        "key": "",
+        "label": "입력 토큰",
+        "name": "input_tokens",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "0",
+        "comment": "실제 usage 기록"
+      },
+      {
+        "key": "",
+        "label": "출력 토큰",
+        "name": "output_tokens",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "0",
+        "comment": "추론 포함 여부는 제공자 usage 정의에 따름"
+      },
+      {
+        "key": "",
+        "label": "추론 토큰",
+        "name": "reasoning_tokens",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "0",
+        "comment": "출력에 포함된 경우 비용에 중복 합산 금지"
+      },
+      {
+        "key": "",
+        "label": "비용(USD)",
+        "name": "cost_usd",
+        "type": "NUMERIC(18,8)",
+        "nullable": true,
+        "default": null,
+        "comment": "적용 단가·계산 근거는 검사 내역에 기록"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "큐 등록 시각"
+      },
+      {
+        "key": "",
+        "label": "완료 시각",
+        "name": "completed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "성공·실패 종료"
+      }
+    ],
+    "unique": [
+      "input_hash, policy_version, schema_version, model_key, attempt_no"
+    ],
+    "checks": [
+      "attempt_no > 0",
+      "jsonb_typeof(input_payload) = 'object'",
+      "jsonb_typeof(validation_report) = 'object'",
+      "status IN ('QUEUED', 'RUNNING', 'COMPLETED', 'FAILED')",
+      "structure_status IN ('NOT_CHECKED', 'PASSED', 'FAILED')",
+      "semantic_status IN ('NOT_REVIEWED', 'APPROVED', 'REJECTED', 'NEEDS_REVIEW')",
+      "input_tokens >= 0 AND output_tokens >= 0 AND reasoning_tokens >= 0",
+      "cost_usd IS NULL OR cost_usd >= 0",
+      "status <> 'COMPLETED' OR (output_json IS NOT NULL AND completed_at IS NOT NULL)",
+      "semantic_status <> 'APPROVED' OR (status = 'COMPLETED' AND structure_status = 'PASSED')",
+      "input_hash ~ '^[0-9a-f]{64}$'"
+    ],
+    "indexes": [
+      "(input_hash, policy_version, schema_version, model_key) WHERE status = 'COMPLETED' AND structure_status = 'PASSED'"
+    ],
+    "notes": [
+      "APPROVED은 정해진 검토 기준 통과이지 실제 가입 가능·절대적 사실성 보장이 아니다. 자동 모델 판정과 사람 검토를 validation_report에서 구분한다."
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "product_normalizations",
+    "label": "버전과 정제 결과 연결",
+    "group": "ai",
+    "purpose": "변경 없는 문장 정제 결과를 여러 공시 버전에 재사용",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "현재 원문 버전과 연결"
+      },
+      {
+        "key": "PK",
+        "label": "정제 필드 묶음",
+        "name": "field_group",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "default": null,
+        "comment": "TERMS_ALL 등 스키마에서 정의"
+      },
+      {
+        "key": "PK,FK",
+        "label": "정제 실행",
+        "name": "normalization_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "새 정제 버전도 별도 연결 행으로 보존"
+      },
+      {
+        "key": "",
+        "label": "현재 사용",
+        "name": "is_current",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "default": "false",
+        "comment": "필드 묶음별 현재 승인 연결 하나"
+      },
+      {
+        "key": "",
+        "label": "연결 시각",
+        "name": "linked_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "현재 원문·맥락 일치 확인 후 기록"
+      }
+    ],
+    "unique": [
+      "product_version_id, normalization_id"
+    ],
+    "checks": [],
+    "indexes": [
+      "UNIQUE (product_version_id, field_group) WHERE is_current"
+    ],
+    "notes": [
+      "FK는 존재만 검사한다. 입력 해시·출처·현재 문장 맥락·정책/스키마 버전 일치와 승인 상태는 연결 전에 서버가 검사한다. 금리 변경 시 계산은 다시 한다. 새 정제 연결을 현재로 전환할 때 기존 연결을 삭제하지 않아 과거 추천 FK를 보존한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "normalization_id"
+        ],
+        "parent": "normalization_results",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "rag_documents",
+    "label": "상품 버전별 근거 문서",
+    "group": "ai",
+    "purpose": "공시 원문 및 실제 확보한 공식 설명서의 불변 버전",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "근거 문서 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "검색·인용의 출처"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "다른 상품·오래된 조건 혼합 방지"
+      },
+      {
+        "key": "UQ",
+        "label": "문서 키",
+        "name": "document_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "출처 내 문서·필드 집합 식별"
+      },
+      {
+        "key": "",
+        "label": "출처 종류",
+        "name": "source_kind",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "FINLIFE / FSS_PENSION / BANK_OFFICIAL"
+      },
+      {
+        "key": "",
+        "label": "출처 위치",
+        "name": "source_locator",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "공식 URL 또는 API·필드 경로; 인증키 제외"
+      },
+      {
+        "key": "",
+        "label": "원천 문서 버전",
+        "name": "source_version",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "외부 개정일·버전 표기"
+      },
+      {
+        "key": "UQ",
+        "label": "내용 해시",
+        "name": "content_hash",
+        "type": "CHAR(64)",
+        "nullable": false,
+        "default": null,
+        "comment": "문서 내용 변경 추적"
+      },
+      {
+        "key": "",
+        "label": "원문 텍스트",
+        "name": "content_text",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "AI 요약으로 원문을 대체하지 않음"
+      },
+      {
+        "key": "",
+        "label": "적용 기준일",
+        "name": "effective_on",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "출처가 명시한 경우; 수집일과 구분"
+      },
+      {
+        "key": "",
+        "label": "출처 확인",
+        "name": "verification_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'UNVERIFIED'",
+        "comment": "UNVERIFIED / VERIFIED / REJECTED"
+      },
+      {
+        "key": "",
+        "label": "검색 준비 상태",
+        "name": "index_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'PENDING'",
+        "comment": "PENDING / READY / FAILED / ARCHIVED"
+      },
+      {
+        "key": "",
+        "label": "확보 시각",
+        "name": "acquired_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "수집 또는 확인 시각"
+      }
+    ],
+    "unique": [
+      "product_version_id, document_key, content_hash",
+      "id, product_version_id"
+    ],
+    "checks": [
+      "source_kind IN ('FINLIFE', 'FSS_PENSION', 'BANK_OFFICIAL')",
+      "verification_status IN ('UNVERIFIED', 'VERIFIED', 'REJECTED')",
+      "index_status IN ('PENDING', 'READY', 'FAILED', 'ARCHIVED')",
+      "content_hash ~ '^[0-9a-f]{64}$'"
+    ],
+    "indexes": [],
+    "notes": [
+      "같은 은행 문서라도 해당 상품 버전의 적용 여부를 검토한다. 출처 확인과 문장 전체 사실 검사는 다르다. 구버전 문서를 덮어쓰지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id"
+        ],
+        "parent": "product_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "rag_chunks",
+    "label": "근거 문단",
+    "group": "ai",
+    "purpose": "검색 가능한 원문 구간과 외부 인덱스 참조",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "근거 구간 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "생성문 근거 ID로 사용"
+      },
+      {
+        "key": "FK",
+        "label": "문서",
+        "name": "document_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "rag_documents와 버전 복합 참조"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "문서의 상품 버전과 일치"
+      },
+      {
+        "key": "UQ",
+        "label": "구간 순서",
+        "name": "chunk_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "문서 내 순서"
+      },
+      {
+        "key": "UQ",
+        "label": "분할 기준 버전",
+        "name": "chunker_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "분할 기준 변경 시 별도 구간"
+      },
+      {
+        "key": "",
+        "label": "원문 구절",
+        "name": "chunk_text",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "상한·예외를 문맥과 함께 보존"
+      },
+      {
+        "key": "",
+        "label": "구간 해시",
+        "name": "content_hash",
+        "type": "CHAR(64)",
+        "nullable": false,
+        "default": null,
+        "comment": "원문 재사용 판단"
+      },
+      {
+        "key": "",
+        "label": "시작 위치",
+        "name": "start_offset",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "문서 문자 위치; 단위는 스키마에서 고정"
+      },
+      {
+        "key": "",
+        "label": "종료 위치",
+        "name": "end_offset",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null,
+        "comment": "끝 위치는 미포함"
+      },
+      {
+        "key": "",
+        "label": "임베딩 모델",
+        "name": "embedding_model",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "의미 검색을 쓰는 경우만"
+      },
+      {
+        "key": "",
+        "label": "외부 인덱스 키",
+        "name": "external_index_key",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "벡터 DB는 미정; 단순 DB 검색이면 NULL"
+      }
+    ],
+    "unique": [
+      "document_id, chunker_version, chunk_no",
+      "id, product_version_id"
+    ],
+    "checks": [
+      "chunk_no > 0",
+      "length(chunk_text) > 0",
+      "(start_offset IS NULL AND end_offset IS NULL) OR (start_offset IS NOT NULL AND end_offset IS NOT NULL AND start_offset >= 0 AND end_offset > start_offset)",
+      "content_hash ~ '^[0-9a-f]{64}$'"
+    ],
+    "indexes": [],
+    "notes": [
+      "벡터 차원·확장은 아직 도입하지 않는다. 원문 구간/외부 인덱스 일치와 검색 완료 여부는 수집 파이프라인에서 확인한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "document_id",
+          "product_version_id"
+        ],
+        "parent": "rag_documents",
+        "target": [
+          "id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "users",
+    "label": "회원",
+    "group": "consultation",
+    "purpose": "서비스 내부 회원과 상담 소유자; 외부 로그인 계정과 분리",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "회원 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "브라우저 ID만으로 소유권 인정 금지"
+      },
+      {
+        "key": "",
+        "label": "연락용 이메일",
+        "name": "email",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "선택 정보; 로그인 식별자 아님; 중복 허용"
+      },
+      {
+        "key": "",
+        "label": "닉네임",
+        "name": "nickname",
+        "type": "VARCHAR(80)",
+        "nullable": false,
+        "default": null,
+        "comment": "표시명; 동명이인 허용"
+      },
+      {
+        "key": "",
+        "label": "역할",
+        "name": "role",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'USER'",
+        "comment": "USER / ADMIN"
+      },
+      {
+        "key": "",
+        "label": "회원 상태",
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'ACTIVE'",
+        "comment": "ACTIVE / BLOCKED"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "가입 시각"
+      },
+      {
+        "key": "",
+        "label": "수정 시각",
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "UPDATE 시 서버가 갱신; 기본값만으로 자동 변경되지 않음"
+      }
+    ],
+    "unique": [],
+    "checks": [
+      "email IS NULL OR (email = btrim(email) AND length(email) > 0)",
+      "role IN ('USER', 'ADMIN')",
+      "status IN ('ACTIVE', 'BLOCKED')"
+    ],
+    "indexes": [],
+    "notes": [
+      "소셜 로그인 전용 설계 가정으로 password_hash를 제거했다. 이메일은 자동 계정 병합·인증·복구의 근거로 사용하지 않는다. 연락용 변경·검증은 별도 정책이며 제공자 이메일이 변해도 자동 덮어쓰지 않는다. 회원과 첫 외부 계정은 같은 트랜잭션으로 생성한다."
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "oauth_providers",
+    "label": "로그인 제공자 설정",
+    "group": "consultation",
+    "purpose": "검토된 로그인 제공자와 계정 식별 네임스페이스; 공통 설정",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "제공자 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "외부 계정 식별 범위"
+      },
+      {
+        "key": "UQ",
+        "label": "제공자 설정 키",
+        "name": "provider_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "배포 설정과 연결하는 불변 키; 임의 사용자 입력 금지"
+      },
+      {
+        "key": "",
+        "label": "제공자 표시명",
+        "name": "display_name",
+        "type": "VARCHAR(80)",
+        "nullable": false,
+        "default": null,
+        "comment": "로그인 버튼 표시용"
+      },
+      {
+        "key": "",
+        "label": "프로토콜",
+        "name": "protocol",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "OIDC / OAUTH2"
+      },
+      {
+        "key": "UQ",
+        "label": "OIDC 발급자",
+        "name": "issuer",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "OIDC의 검증된 iss와 정확히 일치; OAuth2 전용은 NULL"
+      },
+      {
+        "key": "",
+        "label": "사용 가능",
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "default": "true",
+        "comment": "비활성화 시 신규 로그인·연결 차단; 계정 이력 유지"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "설정 등록"
+      },
+      {
+        "key": "",
+        "label": "수정 시각",
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "서버에서 갱신"
+      }
+    ],
+    "unique": [
+      "provider_key",
+      "issuer"
+    ],
+    "checks": [
+      "provider_key ~ '^[a-z][a-z0-9_]*$'",
+      "length(btrim(display_name)) > 0",
+      "protocol IN ('OIDC', 'OAUTH2')",
+      "(protocol = 'OIDC' AND issuer IS NOT NULL AND length(issuer) > 0) OR (protocol = 'OAUTH2' AND issuer IS NULL)"
+    ],
+    "indexes": [],
+    "notes": [
+      "현재는 OIDC issuer당 하나의 제공자 설정을 둔다. OAuth2 전용은 공식 사용자 정보 API의 ID 범위를 확인하고 provider_key를 앱/서비스별 불변 네임스페이스로 등록한다. client_secret·API 비밀키는 DB에 두지 않고 서버 비밀 설정에서 관리한다. 로그인 엔드포인트는 서버 허용 목록을 사용하며 DB 값만으로 임의 URL을 신뢰하지 않는다. issuer/네임스페이스 변경은 기존 계정을 다른 사람으로 해석할 수 있으므로 일반 수정으로 처리하지 않는다."
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "oauth_accounts",
+    "label": "외부 로그인 계정",
+    "group": "consultation",
+    "purpose": "검증된 외부 계정을 서비스 회원에 연결",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "외부 계정 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 연결 식별자"
+      },
+      {
+        "key": "FK,UQ",
+        "label": "회원",
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "회원 삭제 시 외부 계정 연결 삭제"
+      },
+      {
+        "key": "FK,UQ",
+        "label": "제공자",
+        "name": "provider_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "공통 제공자 삭제 제한"
+      },
+      {
+        "key": "UQ",
+        "label": "제공자 회원 ID",
+        "name": "subject",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "OIDC sub 또는 공식 사용자 정보 API의 고유 ID; 원문 대소문자 보존"
+      },
+      {
+        "key": "",
+        "label": "제공자 이메일",
+        "name": "provider_email",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "선택 프로필; 중복 허용; 로그인 식별자 아님"
+      },
+      {
+        "key": "",
+        "label": "이메일 확인 여부",
+        "name": "email_verified",
+        "type": "BOOLEAN",
+        "nullable": true,
+        "default": null,
+        "comment": "제공자가 확인한 경우만 저장; 미제공은 NULL"
+      },
+      {
+        "key": "",
+        "label": "연결 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "현재 로그인 사용자가 연결 권한을 확인한 시각"
+      },
+      {
+        "key": "",
+        "label": "수정 시각",
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "프로필 갱신 시 서버가 변경"
+      },
+      {
+        "key": "",
+        "label": "마지막 로그인",
+        "name": "last_login_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "실제 인증 성공 후 기록"
+      }
+    ],
+    "unique": [
+      "provider_id, subject",
+      "user_id, provider_id"
+    ],
+    "checks": [
+      "length(subject) > 0",
+      "provider_email IS NULL OR length(btrim(provider_email)) > 0",
+      "email_verified IS NULL OR provider_email IS NOT NULL",
+      "last_login_at IS NULL OR last_login_at >= created_at"
+    ],
+    "indexes": [],
+    "notes": [
+      "UNIQUE(provider_id, subject)로 하나의 외부 계정을 두 회원에 연결하지 못한다. 현재 회원당 같은 제공자 계정 하나만 연결하는 정책으로 UNIQUE(user_id, provider_id)를 둔다. 서로 다른 제공자의 동일 이메일을 자동 병합하지 않는다. 토큰·인증 코드·원본 프로필 JSON은 저장하지 않는다. 토큰 갱신을 통한 외부 API 상시 호출은 현재 요구에 없다. 마지막 로그인 수단 해제 금지·재인증·BLOCKED 검사·토큰 검증은 서버 책임이며 FK가 보장하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "parent": "users",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "provider_id"
+        ],
+        "parent": "oauth_providers",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "consultations",
+    "label": "상담",
+    "group": "consultation",
+    "purpose": "한 사용자의 목적별 대화와 현재 적용 조건의 기준",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "상담 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "외부 노출 ID 방식은 API 설계에서 결정"
+      },
+      {
+        "key": "FK",
+        "label": "소유 회원",
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "회원 삭제 시 상담 이하 삭제"
+      },
+      {
+        "key": "",
+        "label": "제목",
+        "name": "title",
+        "type": "VARCHAR(200)",
+        "nullable": true,
+        "default": null,
+        "comment": "기본 제목은 서버에서 생성 가능"
+      },
+      {
+        "key": "",
+        "label": "상품군",
+        "name": "product_type",
+        "type": "VARCHAR(24)",
+        "nullable": true,
+        "default": null,
+        "comment": "초기 목적 미확정이면 NULL"
+      },
+      {
+        "key": "",
+        "label": "상담 상태",
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'ACTIVE'",
+        "comment": "ACTIVE / CLOSED"
+      },
+      {
+        "key": "FK",
+        "label": "현재 조건 버전",
+        "name": "current_condition_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상담 조건만 가리키는 복합 FK; 초기 NULL"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "상담 시작"
+      },
+      {
+        "key": "",
+        "label": "수정 시각",
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "서버에서 갱신"
+      }
+    ],
+    "unique": [
+      "id, user_id"
+    ],
+    "checks": [
+      "status IN ('ACTIVE', 'CLOSED')",
+      "product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION')"
+    ],
+    "indexes": [
+      "(user_id, updated_at DESC)"
+    ],
+    "notes": [
+      "비회원은 현재 스키마 범위 밖이다. 임시 사용자 ID로 회원 소유권을 우회하지 않는다. 조건 갱신은 이전 버전 확인 후 같은 트랜잭션에서 포인터를 바꾼다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "parent": "users",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "current_condition_id",
+          "id"
+        ],
+        "parent": "condition_versions",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      }
+    ]
+  },
+  {
+    "name": "consultation_messages",
+    "label": "상담 메시지",
+    "group": "consultation",
+    "purpose": "질문·답변을 복원하는 대화 원문과 순서",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "메시지 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "내부 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "상담",
+        "name": "consultation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "소유 상담 삭제 시 삭제"
+      },
+      {
+        "key": "UQ",
+        "label": "상담 내 순서",
+        "name": "sequence_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "동시 요청은 서버에서 순서 확정"
+      },
+      {
+        "key": "",
+        "label": "발화자",
+        "name": "speaker",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "USER / ASSISTANT / SYSTEM"
+      },
+      {
+        "key": "",
+        "label": "내용",
+        "name": "content",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "개인 입력 포함; 접근 제어·삭제 대상"
+      },
+      {
+        "key": "",
+        "label": "메시지 종류",
+        "name": "message_type",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": "'TEXT'",
+        "comment": "TEXT / QUESTION / RECOMMENDATION / NOTICE"
+      },
+      {
+        "key": "",
+        "label": "중복 요청 키",
+        "name": "client_message_key",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "사용자 재전송의 중복 저장 방지"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "접수 시각"
+      }
+    ],
+    "unique": [
+      "consultation_id, sequence_no",
+      "id, consultation_id"
+    ],
+    "checks": [
+      "sequence_no > 0",
+      "speaker IN ('USER', 'ASSISTANT', 'SYSTEM')",
+      "message_type IN ('TEXT', 'QUESTION', 'RECOMMENDATION', 'NOTICE')"
+    ],
+    "indexes": [
+      "UNIQUE (consultation_id, client_message_key) WHERE client_message_key IS NOT NULL"
+    ],
+    "notes": [
+      "NULL 중복키는 여러 메시지에서 허용한다. 원문·설명만 저장하고 내부 추론 과정을 필수 데이터로 수집하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "consultation_id"
+        ],
+        "parent": "consultations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "condition_versions",
+    "label": "확정 조건 버전",
+    "group": "consultation",
+    "purpose": "현재 조건과 과거 입력을 분리하는 불변 조건 버전",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "조건 버전 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "AI 제안과 분리"
+      },
+      {
+        "key": "FK",
+        "label": "상담",
+        "name": "consultation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "이 상담의 확정 조건"
+      },
+      {
+        "key": "UQ",
+        "label": "조건 버전 번호",
+        "name": "version_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "상담별 증가; 현재 포인터와 함께 갱신"
+      },
+      {
+        "key": "",
+        "label": "조건 스키마",
+        "name": "schema_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "상품군별 JSON 스키마 버전"
+      },
+      {
+        "key": "",
+        "label": "상품군",
+        "name": "product_type",
+        "type": "VARCHAR(24)",
+        "nullable": true,
+        "default": null,
+        "comment": "초기 미확정은 NULL"
+      },
+      {
+        "key": "",
+        "label": "목표 설명",
+        "name": "goal_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "이사 비용 등 사용자 목적"
+      },
+      {
+        "key": "",
+        "label": "월 납입액(원)",
+        "name": "monthly_amount_won",
+        "type": "NUMERIC(20,0)",
+        "nullable": true,
+        "default": null,
+        "comment": "적금 납입 여력; 상환 여력과 구분"
+      },
+      {
+        "key": "",
+        "label": "목돈(원)",
+        "name": "lump_sum_won",
+        "type": "NUMERIC(20,0)",
+        "nullable": true,
+        "default": null,
+        "comment": "예금 비교 금액"
+      },
+      {
+        "key": "",
+        "label": "희망 대출액(원)",
+        "name": "loan_amount_won",
+        "type": "NUMERIC(20,0)",
+        "nullable": true,
+        "default": null,
+        "comment": "대출 상품군에서 사용"
+      },
+      {
+        "key": "",
+        "label": "기간(개월)",
+        "name": "term_months",
+        "type": "SMALLINT",
+        "nullable": true,
+        "default": null,
+        "comment": "가입/상환 기간; 연금 관측기간과 구분"
+      },
+      {
+        "key": "",
+        "label": "자금 필요일",
+        "name": "needed_on",
+        "type": "DATE",
+        "nullable": true,
+        "default": null,
+        "comment": "사용자가 확인한 목표일"
+      },
+      {
+        "key": "",
+        "label": "정렬 기준",
+        "name": "sort_key",
+        "type": "VARCHAR(40)",
+        "nullable": true,
+        "default": null,
+        "comment": "상품군별 허용 기준은 서버 스키마로 검증"
+      },
+      {
+        "key": "",
+        "label": "추가 조건",
+        "name": "extra_conditions",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "우대 의향·상환 방식·CB/점수 등; 위 공통 컬럼과 중복 금지"
+      },
+      {
+        "key": "",
+        "label": "변경 내용",
+        "name": "change_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "추가·변경·해제와 이전 값"
+      },
+      {
+        "key": "FK",
+        "label": "근거 메시지",
+        "name": "source_message_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상담 메시지; 첫 기본 상태는 NULL"
+      },
+      {
+        "key": "",
+        "label": "반영 경로",
+        "name": "application_method",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "EXPLICIT_REQUEST / CONFIRMED / INITIAL"
+      },
+      {
+        "key": "",
+        "label": "확정 시각",
+        "name": "confirmed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "반영 시각; 사용자 검증이 필요한 모호함은 별도 처리"
+      }
+    ],
+    "unique": [
+      "consultation_id, version_no",
+      "id, consultation_id"
+    ],
+    "checks": [
+      "version_no > 0",
+      "jsonb_typeof(extra_conditions) = 'object'",
+      "jsonb_typeof(change_json) = 'object'",
+      "application_method IN ('EXPLICIT_REQUEST', 'CONFIRMED', 'INITIAL')",
+      "monthly_amount_won IS NULL OR monthly_amount_won > 0",
+      "lump_sum_won IS NULL OR lump_sum_won > 0",
+      "loan_amount_won IS NULL OR loan_amount_won > 0",
+      "term_months IS NULL OR term_months > 0",
+      "product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION')"
+    ],
+    "indexes": [],
+    "notes": [
+      "상품군별 필수 값·교차 제약과 extra_conditions의 타입/허용 키는 버전이 있는 서버 스키마로 검사한다. 공통 컬럼과 JSON에 같은 금액·기간을 이중 저장하지 않는다. JSON 안 참조값의 FK는 DB가 자동 보장하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "consultation_id"
+        ],
+        "parent": "consultations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "source_message_id",
+          "consultation_id"
+        ],
+        "parent": "consultation_messages",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      }
+    ]
+  },
+  {
+    "name": "condition_bank_rules",
+    "label": "조건별 은행 선호",
+    "group": "consultation",
+    "purpose": "은행 제외·선호·필수 조건을 금융회사 FK로 연결",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "조건 버전",
+        "name": "condition_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "버전마다 독립된 은행 규칙"
+      },
+      {
+        "key": "PK,FK",
+        "label": "금융회사",
+        "name": "institution_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 은행에 상충하는 규칙 하나만"
+      },
+      {
+        "key": "",
+        "label": "규칙",
+        "name": "rule_type",
+        "type": "VARCHAR(12)",
+        "nullable": false,
+        "default": null,
+        "comment": "EXCLUDE / PREFER / REQUIRE"
+      }
+    ],
+    "unique": [],
+    "checks": [
+      "rule_type IN ('EXCLUDE', 'PREFER', 'REQUIRE')"
+    ],
+    "indexes": [],
+    "notes": [
+      "A은행 재포함은 새 조건 버전에서 해당 EXCLUDE 행을 빼는 동작이다. 나머지 금액·기간·은행 규칙은 복사해 유지하며 과거 버전은 수정하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "condition_version_id"
+        ],
+        "parent": "condition_versions",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "institution_id"
+        ],
+        "parent": "institutions",
+        "target": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "condition_proposals",
+    "label": "미확정 조건 제안",
+    "group": "consultation",
+    "purpose": "AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "제안 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "질문·확인 대상"
+      },
+      {
+        "key": "FK",
+        "label": "상담",
+        "name": "consultation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "소유권 기준"
+      },
+      {
+        "key": "FK",
+        "label": "기준 조건",
+        "name": "base_condition_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상담; 첫 요청은 NULL 가능"
+      },
+      {
+        "key": "FK",
+        "label": "요청 메시지",
+        "name": "request_message_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 상담의 사용자 입력"
+      },
+      {
+        "key": "",
+        "label": "제안 스키마",
+        "name": "schema_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "허용 변경 연산 스키마"
+      },
+      {
+        "key": "",
+        "label": "변경 제안",
+        "name": "proposed_patch",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "추가·변경·해제; 서버가 적용 가능한 연산만"
+      },
+      {
+        "key": "",
+        "label": "상태",
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'PENDING'",
+        "comment": "PENDING / APPLIED / REJECTED / SUPERSEDED"
+      },
+      {
+        "key": "FK",
+        "label": "적용된 조건",
+        "name": "applied_condition_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "반영된 새 버전; 같은 상담만"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "생성"
+      },
+      {
+        "key": "",
+        "label": "만료 시각",
+        "name": "expires_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "시간 경과만으로 자동 상태 변경되지는 않음"
+      }
+    ],
+    "unique": [
+      "id, consultation_id"
+    ],
+    "checks": [
+      "jsonb_typeof(proposed_patch) = 'object'",
+      "status IN ('PENDING', 'APPLIED', 'REJECTED', 'SUPERSEDED')",
+      "(status = 'APPLIED') = (applied_condition_id IS NOT NULL)",
+      "expires_at IS NULL OR expires_at > created_at"
+    ],
+    "indexes": [
+      "UNIQUE (consultation_id) WHERE status = 'PENDING'"
+    ],
+    "notes": [
+      "초기 구현은 상담당 진행 중 제안 하나. 새 요청 시 기존 제안을 확인·대체한다. applied_condition_id의 생성 근거와 기준 버전 최신성은 서버 트랜잭션에서 검사한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "consultation_id"
+        ],
+        "parent": "consultations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "base_condition_id",
+          "consultation_id"
+        ],
+        "parent": "condition_versions",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "request_message_id",
+          "consultation_id"
+        ],
+        "parent": "consultation_messages",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "applied_condition_id",
+          "consultation_id"
+        ],
+        "parent": "condition_versions",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      }
+    ]
+  },
+  {
+    "name": "clarification_questions",
+    "label": "확인 질문",
+    "group": "consultation",
+    "purpose": "질문·선택지와 사용자 답변을 같은 상담에서 연결",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "질문 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "화면에서 답변 시 돌려줄 질문 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "상담",
+        "name": "consultation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "소유 상담"
+      },
+      {
+        "key": "FK",
+        "label": "조건 제안",
+        "name": "proposal_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "질문이 확인하려는 제안"
+      },
+      {
+        "key": "FK",
+        "label": "질문 메시지",
+        "name": "question_message_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "ASSISTANT 메시지"
+      },
+      {
+        "key": "",
+        "label": "대상 항목",
+        "name": "target_fields",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'[]'::jsonb",
+        "comment": "조건 스키마 필드 경로 목록"
+      },
+      {
+        "key": "",
+        "label": "선택지",
+        "name": "choices_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'[]'::jsonb",
+        "comment": "value·label 구조; 자유 입력도 허용"
+      },
+      {
+        "key": "",
+        "label": "상태",
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'PENDING'",
+        "comment": "PENDING / ANSWERED / CANCELLED"
+      },
+      {
+        "key": "FK",
+        "label": "답변 메시지",
+        "name": "answer_message_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상담의 USER 메시지"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "질문 생성"
+      },
+      {
+        "key": "",
+        "label": "답변 시각",
+        "name": "answered_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "답변 후 기록"
+      }
+    ],
+    "unique": [
+      "question_message_id"
+    ],
+    "checks": [
+      "status IN ('PENDING', 'ANSWERED', 'CANCELLED')",
+      "jsonb_typeof(target_fields) = 'array'",
+      "jsonb_typeof(choices_json) = 'array'",
+      "(status = 'ANSWERED') = (answer_message_id IS NOT NULL AND answered_at IS NOT NULL)",
+      "status = 'ANSWERED' OR (answer_message_id IS NULL AND answered_at IS NULL)"
+    ],
+    "indexes": [
+      "UNIQUE (consultation_id) WHERE status = 'PENDING'"
+    ],
+    "notes": [
+      "초기 구현은 질문 하나에서 필요한 항목을 묶어 묻는다. 질문·답변 발화자와 선택값 소속, 질문이 여전히 유효한지는 서버 검사다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "consultation_id"
+        ],
+        "parent": "consultations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "proposal_id",
+          "consultation_id"
+        ],
+        "parent": "condition_proposals",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "question_message_id",
+          "consultation_id"
+        ],
+        "parent": "consultation_messages",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "answer_message_id",
+          "consultation_id"
+        ],
+        "parent": "consultation_messages",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      }
+    ]
+  },
+  {
+    "name": "recommendations",
+    "label": "추천 실행",
+    "group": "recommendation",
+    "purpose": "0건·실패까지 기록하는 조건 기반 비교 실행",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "추천 실행 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "이력 상세 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "상담",
+        "name": "consultation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "소유 상담"
+      },
+      {
+        "key": "FK",
+        "label": "사용 조건",
+        "name": "condition_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 상담의 불변 조건 버전"
+      },
+      {
+        "key": "FK",
+        "label": "직전 추천",
+        "name": "previous_recommendation_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상담의 비교 기준 실행"
+      },
+      {
+        "key": "",
+        "label": "실행 상태",
+        "name": "status",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": "'RUNNING'",
+        "comment": "RUNNING / COMPLETED / NO_MATCH / FAILED"
+      },
+      {
+        "key": "",
+        "label": "입력 스냅샷",
+        "name": "input_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "실제 사용 조건·프로필을 포함; 회원 삭제 대상"
+      },
+      {
+        "key": "",
+        "label": "계산·추천 규칙 버전",
+        "name": "algorithm_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "필터·정렬·계산의 재현 근거"
+      },
+      {
+        "key": "",
+        "label": "해석 모델",
+        "name": "interpretation_model",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "해석 호출 생략 시 NULL"
+      },
+      {
+        "key": "",
+        "label": "설명 모델",
+        "name": "explanation_model",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "정형 설명만 사용 시 NULL"
+      },
+      {
+        "key": "",
+        "label": "프롬프트 버전",
+        "name": "prompt_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "생성·검토 지침 버전"
+      },
+      {
+        "key": "",
+        "label": "설명 방식",
+        "name": "explanation_mode",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'RAG'",
+        "comment": "RAG / TEMPLATE"
+      },
+      {
+        "key": "",
+        "label": "설명 검사 상태",
+        "name": "explanation_status",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": "'NOT_CHECKED'",
+        "comment": "NOT_CHECKED / CHECKS_PASSED / NEEDS_REVIEW / FALLBACK"
+      },
+      {
+        "key": "",
+        "label": "최종 안내",
+        "name": "final_message",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "추천 요약 또는 0건 안내; 자유문장 완전 검증 보장 아님"
+      },
+      {
+        "key": "",
+        "label": "후보 수",
+        "name": "candidate_count",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": "0",
+        "comment": "필터 통과 수; 실제 표시 수와 구분"
+      },
+      {
+        "key": "",
+        "label": "AI 사용량",
+        "name": "ai_usage_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "해석·설명·검토별 실제 usage·비용; 비밀키/전체 추론 금지"
+      },
+      {
+        "key": "",
+        "label": "검사 내역",
+        "name": "check_report",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "수치·근거 연결 검사와 모델/사람 검토를 구분"
+      },
+      {
+        "key": "",
+        "label": "실패 코드",
+        "name": "error_code",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "검색 0건과 실행 실패 구분"
+      },
+      {
+        "key": "",
+        "label": "실행 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "추천 시작"
+      },
+      {
+        "key": "",
+        "label": "종료 시각",
+        "name": "completed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "완료·0건·실패 시"
+      }
+    ],
+    "unique": [
+      "id, consultation_id"
+    ],
+    "checks": [
+      "status IN ('RUNNING', 'COMPLETED', 'NO_MATCH', 'FAILED')",
+      "explanation_mode IN ('RAG', 'TEMPLATE')",
+      "explanation_status IN ('NOT_CHECKED', 'CHECKS_PASSED', 'NEEDS_REVIEW', 'FALLBACK')",
+      "candidate_count >= 0",
+      "status <> 'NO_MATCH' OR candidate_count = 0",
+      "status <> 'COMPLETED' OR candidate_count > 0",
+      "status = 'RUNNING' OR completed_at IS NOT NULL",
+      "jsonb_typeof(input_snapshot) = 'object'",
+      "jsonb_typeof(ai_usage_json) = 'object'",
+      "jsonb_typeof(check_report) = 'object'",
+      "previous_recommendation_id IS NULL OR previous_recommendation_id <> id"
+    ],
+    "indexes": [
+      "(consultation_id, created_at DESC)"
+    ],
+    "notes": [
+      "완료 실행은 덮어쓰지 않는다. 이력 조회에 AI를 재호출하지 않는다. 새 추천은 새 행으로 저장하며 최신성·실제 가입 가능은 별도다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "consultation_id"
+        ],
+        "parent": "consultations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "condition_version_id",
+          "consultation_id"
+        ],
+        "parent": "condition_versions",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "previous_recommendation_id",
+          "consultation_id"
+        ],
+        "parent": "recommendations",
+        "target": [
+          "id",
+          "consultation_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      }
+    ]
+  },
+  {
+    "name": "recommendation_sources",
+    "label": "추천에 사용한 수집본",
+    "group": "recommendation",
+    "purpose": "여러 수집 범위·0건 추천에도 당시 검색 대상 수집본 보존",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "회원 추천과 함께 삭제"
+      },
+      {
+        "key": "PK,FK",
+        "label": "수집 범위",
+        "name": "scope_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "검색에 사용한 범위"
+      },
+      {
+        "key": "FK",
+        "label": "수집 실행",
+        "name": "run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 범위의 승인된 공개 수집본"
+      }
+    ],
+    "unique": [
+      "recommendation_id, run_id"
+    ],
+    "checks": [],
+    "indexes": [],
+    "notes": [
+      "run_id가 SUCCEEDED/PUBLISHED이고 실행 시 사용한 조건의 상품군에 맞는지는 서버가 확인한다. 0건이어도 검색 범위와 수집본을 남긴다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "recommendation_id"
+        ],
+        "parent": "recommendations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "run_id",
+          "scope_id"
+        ],
+        "parent": "collection_runs",
+        "target": [
+          "id",
+          "scope_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "recommendation_items",
+    "label": "추천 후보",
+    "group": "recommendation",
+    "purpose": "표시 후보와 당시 금리·조건·계산·추천 이유",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "후보 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "상품 선택·상세 연결 기준"
+      },
+      {
+        "key": "FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "추천 삭제 시 함께 삭제"
+      },
+      {
+        "key": "FK",
+        "label": "사용 수집 실행",
+        "name": "collection_run_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "이 추천에 기록된 수집본"
+      },
+      {
+        "key": "FK",
+        "label": "상품",
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 수집본에서 관측한 상품"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "당시 원문·조건 버전"
+      },
+      {
+        "key": "FK",
+        "label": "옵션",
+        "name": "option_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 상품 버전의 옵션만 허용"
+      },
+      {
+        "key": "FK",
+        "label": "사용 정제 결과",
+        "name": "normalization_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "같은 상품 버전에 연결된 정제 결과"
+      },
+      {
+        "key": "UQ",
+        "label": "순위",
+        "name": "rank_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "추천 실행 안에서 유일"
+      },
+      {
+        "key": "",
+        "label": "상품 스냅샷",
+        "name": "product_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "표시 이름·당시 금리·기간·상태 등"
+      },
+      {
+        "key": "",
+        "label": "계산 결과",
+        "name": "calculation_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "예상 이자·상환 시나리오; 없는 값을 생성하지 않음"
+      },
+      {
+        "key": "",
+        "label": "계산 가정",
+        "name": "assumptions_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "원금·기간·금리 출처·세금·누락 비용 등"
+      },
+      {
+        "key": "",
+        "label": "서버 비교 근거",
+        "name": "rule_evidence_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "실제로 성립한 근거·비교 범위"
+      },
+      {
+        "key": "",
+        "label": "최종 추천 이유",
+        "name": "reason_text",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "표시한 설명; 참조 근거는 별도 표"
+      }
+    ],
+    "unique": [
+      "recommendation_id, rank_no",
+      "recommendation_id, option_id",
+      "id, recommendation_id, product_version_id",
+      "id, recommendation_id"
+    ],
+    "checks": [
+      "rank_no > 0",
+      "jsonb_typeof(product_snapshot) = 'object'",
+      "jsonb_typeof(calculation_json) = 'object'",
+      "jsonb_typeof(assumptions_json) = 'object'",
+      "jsonb_typeof(rule_evidence_json) = 'object'"
+    ],
+    "indexes": [],
+    "notes": [],
+    "foreign_keys": [
+      {
+        "columns": [
+          "recommendation_id"
+        ],
+        "parent": "recommendations",
+        "target": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "recommendation_id",
+          "collection_run_id"
+        ],
+        "parent": "recommendation_sources",
+        "target": [
+          "recommendation_id",
+          "run_id"
+        ],
+        "delete": "NO ACTION",
+        "deferred": true
+      },
+      {
+        "columns": [
+          "collection_run_id",
+          "product_id",
+          "product_version_id"
+        ],
+        "parent": "collection_observations",
+        "target": [
+          "run_id",
+          "product_id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "option_id",
+          "product_version_id"
+        ],
+        "parent": "product_options",
+        "target": [
+          "id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "product_version_id",
+          "normalization_id"
+        ],
+        "parent": "product_normalizations",
+        "target": [
+          "product_version_id",
+          "normalization_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "retrieval_evidence",
+    "label": "실행별 검색 근거",
+    "group": "recommendation",
+    "purpose": "모델에 실제 전달한 근거 구절과 검색 순서 보존",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "검색 근거 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "모델에 제공하는 근거 식별자"
+      },
+      {
+        "key": "FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "후보와 같은 실행"
+      },
+      {
+        "key": "FK",
+        "label": "추천 후보",
+        "name": "item_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "후보별 상품 버전 제한"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "후보와 문단의 버전 동일 보장"
+      },
+      {
+        "key": "FK",
+        "label": "원문 구간",
+        "name": "chunk_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "rag_chunks 참조"
+      },
+      {
+        "key": "",
+        "label": "검색 순서",
+        "name": "retrieval_rank",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "후보별 검색 순위"
+      },
+      {
+        "key": "",
+        "label": "검색 점수",
+        "name": "retrieval_score",
+        "type": "NUMERIC(12,8)",
+        "nullable": true,
+        "default": null,
+        "comment": "검색기별 의미가 달라 0~1로 강제하지 않음"
+      },
+      {
+        "key": "",
+        "label": "전달한 원문",
+        "name": "text_snapshot",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "실제로 모델에 전달한 구절; 사용자 입력 추가 금지"
+      },
+      {
+        "key": "",
+        "label": "검색 시각",
+        "name": "retrieved_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "현재·과거 근거 구분"
+      }
+    ],
+    "unique": [
+      "recommendation_id, item_id, chunk_id",
+      "id, recommendation_id, item_id"
+    ],
+    "checks": [
+      "retrieval_rank > 0"
+    ],
+    "indexes": [],
+    "notes": [
+      "FK와 구절 존재 확인은 해당 설명을 의미적으로 뒷받침한다는 보장이 아니다. 출처 승인·본문 적용 범위·문단 누락은 별도 검사·평가한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "item_id",
+          "recommendation_id",
+          "product_version_id"
+        ],
+        "parent": "recommendation_items",
+        "target": [
+          "id",
+          "recommendation_id",
+          "product_version_id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "chunk_id",
+          "product_version_id"
+        ],
+        "parent": "rag_chunks",
+        "target": [
+          "id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "recommendation_claims",
+    "label": "추천 설명의 주장",
+    "group": "recommendation",
+    "purpose": "설명 문장별 근거·수치·검사 결과를 구분",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "주장 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "문장 또는 독립 주장 단위"
+      },
+      {
+        "key": "FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 후보·근거로 연결"
+      },
+      {
+        "key": "FK",
+        "label": "추천 후보",
+        "name": "item_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 후보의 주장"
+      },
+      {
+        "key": "UQ",
+        "label": "주장 순서",
+        "name": "claim_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "default": null,
+        "comment": "후보 내 순서"
+      },
+      {
+        "key": "",
+        "label": "주장 종류",
+        "name": "claim_type",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "DOCUMENT / COMPUTED"
+      },
+      {
+        "key": "",
+        "label": "설명 내용",
+        "name": "claim_text",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "AI 초안 또는 실제 표시 문장"
+      },
+      {
+        "key": "",
+        "label": "계산 근거 키",
+        "name": "computed_fact_key",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "서버 근거 코드; DOCUMENT이면 NULL"
+      },
+      {
+        "key": "",
+        "label": "코드 검사",
+        "name": "rule_check_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "'NOT_CHECKED'",
+        "comment": "NOT_CHECKED / PASSED / FAILED"
+      },
+      {
+        "key": "",
+        "label": "모델 검토",
+        "name": "model_review_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'NOT_REVIEWED'",
+        "comment": "NOT_REVIEWED / SUPPORTED / CONTRADICTED / INSUFFICIENT"
+      },
+      {
+        "key": "",
+        "label": "사람 검토",
+        "name": "human_review_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": "'NOT_REVIEWED'",
+        "comment": "NOT_REVIEWED / APPROVED / REJECTED"
+      },
+      {
+        "key": "",
+        "label": "검토 내역",
+        "name": "review_report",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "검토 주체·기준·시각·사유"
+      }
+    ],
+    "unique": [
+      "item_id, claim_no",
+      "id, recommendation_id, item_id"
+    ],
+    "checks": [
+      "claim_no > 0",
+      "claim_type IN ('DOCUMENT', 'COMPUTED')",
+      "rule_check_status IN ('NOT_CHECKED', 'PASSED', 'FAILED')",
+      "model_review_status IN ('NOT_REVIEWED', 'SUPPORTED', 'CONTRADICTED', 'INSUFFICIENT')",
+      "human_review_status IN ('NOT_REVIEWED', 'APPROVED', 'REJECTED')",
+      "(claim_type = 'COMPUTED') = (computed_fact_key IS NOT NULL)",
+      "jsonb_typeof(review_report) = 'object'"
+    ],
+    "indexes": [],
+    "notes": [
+      "DOCUMENT 주장의 인용 유무·뜻의 적합성과 COMPUTED 코드가 실제 성립하는지는 서버/평가 규칙으로 확인한다. 단일 truth_verified 플래그를 두지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "item_id",
+          "recommendation_id"
+        ],
+        "parent": "recommendation_items",
+        "target": [
+          "id",
+          "recommendation_id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "claim_evidence",
+    "label": "주장과 원문 근거 연결",
+    "group": "recommendation",
+    "purpose": "주장별 여러 근거와 같은 추천·후보 소속 강제",
+    "columns": [
+      {
+        "key": "PK,FK",
+        "label": "주장",
+        "name": "claim_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "recommendation_claims 참조"
+      },
+      {
+        "key": "PK,FK",
+        "label": "검색 근거",
+        "name": "evidence_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "retrieval_evidence 참조"
+      },
+      {
+        "key": "FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "두 부모의 실행과 동일"
+      },
+      {
+        "key": "FK",
+        "label": "추천 후보",
+        "name": "item_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "두 부모의 후보와 동일"
+      }
+    ],
+    "unique": [],
+    "checks": [],
+    "indexes": [],
+    "notes": [
+      "두 복합 FK가 다른 사용자·실행·상품의 근거를 붙이는 것을 방지한다. 의미적 지지 여부는 별도이며 문서 주장이 자동 공개되기 전 근거 연결 정책을 검사한다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "claim_id",
+          "recommendation_id",
+          "item_id"
+        ],
+        "parent": "recommendation_claims",
+        "target": [
+          "id",
+          "recommendation_id",
+          "item_id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "evidence_id",
+          "recommendation_id",
+          "item_id"
+        ],
+        "parent": "retrieval_evidence",
+        "target": [
+          "id",
+          "recommendation_id",
+          "item_id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      }
+    ]
+  }
+]

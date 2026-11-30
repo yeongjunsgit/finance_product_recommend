@@ -1,0 +1,755 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="1737" viewBox="0 0 3300 1737">
+<rect width="100%" height="100%" fill="#151A23"/>
+<g font-family="Malgun Gothic, sans-serif">
+<text x="60" y="69" font-size="34" font-weight="bold" fill="#E5EAF2">AI 금융상품 추천 | AI 정제와 RAG 근거</text>
+<text x="62" y="119" font-size="20" font-weight="normal" fill="#A8B6CB">PostgreSQL 19 기준 설계안 · PK 기본키 / FK 외래키 / UQ 유일 · 원문과 과거 추천 보존</text>
+<rect x="60" y="175" width="1550" height="48" fill="#222B3A" stroke="#444F61"/>
+<text x="72" y="205" font-size="23" font-weight="bold" fill="#E5EAF2">normalization_results  |  AI 문장 정제 실행</text>
+<rect x="60" y="223" width="1550" height="32" fill="#4B3828" stroke="#444F61"/>
+<text x="67" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">키</text>
+<text x="142" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">한글명</text>
+<text x="292" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">컬럼</text>
+<text x="602" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">자료형</text>
+<text x="812" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">NULL</text>
+<text x="912" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">기본값</text>
+<text x="1077" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">설명</text>
+<rect x="60" y="255" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="277" font-size="17" font-weight="normal" fill="#FFCF57">PK</text>
+<line x1="60" y1="255" x2="60" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">정제 실행 ID</text>
+<line x1="135" y1="255" x2="135" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">id</text>
+<line x1="285" y1="255" x2="285" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="255" x2="595" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="255" x2="805" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">IDENTITY</text>
+<line x1="905" y1="255" x2="905" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">재시도 이력 별도 행</text>
+<line x1="1070" y1="255" x2="1070" y2="289" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="289" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="311" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="289" x2="60" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">정제 입력 해시</text>
+<line x1="135" y1="289" x2="135" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">input_hash</text>
+<line x1="285" y1="289" x2="285" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">CHAR(64)</text>
+<line x1="595" y1="289" x2="595" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="289" x2="805" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="289" x2="905" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">문장+은행·상품군·참조 맥락의 해시</text>
+<line x1="1070" y1="289" x2="1070" y2="323" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="323" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="345" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="323" x2="60" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">정제 입력</text>
+<line x1="135" y1="323" x2="135" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">input_payload</text>
+<line x1="285" y1="323" x2="285" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">JSONB</text>
+<line x1="595" y1="323" x2="595" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="323" x2="805" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="323" x2="905" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">개인 상담을 넣지 않는 공개 입력</text>
+<line x1="1070" y1="323" x2="1070" y2="357" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="357" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="379" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="357" x2="60" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">정책 버전</text>
+<line x1="135" y1="357" x2="135" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">policy_version</text>
+<line x1="285" y1="357" x2="285" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="357" x2="595" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="357" x2="805" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="357" x2="905" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">분류·재처리 규칙</text>
+<line x1="1070" y1="357" x2="1070" y2="391" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="391" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="413" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="391" x2="60" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">출력 구조 버전</text>
+<line x1="135" y1="391" x2="135" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">schema_version</text>
+<line x1="285" y1="391" x2="285" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="391" x2="595" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="391" x2="805" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="391" x2="905" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">조건 JSON 스키마 버전</text>
+<line x1="1070" y1="391" x2="1070" y2="425" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="425" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="447" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="425" x2="60" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">모델 버전</text>
+<line x1="135" y1="425" x2="135" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">model_key</text>
+<line x1="285" y1="425" x2="285" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="425" x2="595" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="425" x2="805" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="425" x2="905" y2="459" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="447" font-size="17" font-weight="normal" fill="#E5EAF2">가능하면 모델 스냅샷 고정</text>
+<line x1="1070" y1="425" x2="1070" y2="459" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="459" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="481" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="459" x2="60" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">시도 번호</text>
+<line x1="135" y1="459" x2="135" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">attempt_no</text>
+<line x1="285" y1="459" x2="285" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">INTEGER</text>
+<line x1="595" y1="459" x2="595" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="459" x2="805" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">1</text>
+<line x1="905" y1="459" x2="905" y2="493" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="481" font-size="17" font-weight="normal" fill="#E5EAF2">같은 설정의 정제 재시도</text>
+<line x1="1070" y1="459" x2="1070" y2="493" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="493" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="515" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="493" x2="60" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">실행 상태</text>
+<line x1="135" y1="493" x2="135" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">status</text>
+<line x1="285" y1="493" x2="285" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(20)</text>
+<line x1="595" y1="493" x2="595" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="493" x2="805" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;QUEUED&#x27;</text>
+<line x1="905" y1="493" x2="905" y2="527" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="515" font-size="17" font-weight="normal" fill="#E5EAF2">QUEUED / RUNNING / COMPLETED / FAILED</text>
+<line x1="1070" y1="493" x2="1070" y2="527" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="527" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="549" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="527" x2="60" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">형식 검사</text>
+<line x1="135" y1="527" x2="135" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">structure_status</text>
+<line x1="285" y1="527" x2="285" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(16)</text>
+<line x1="595" y1="527" x2="595" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="527" x2="805" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;NOT_CHECKED&#x27;</text>
+<line x1="905" y1="527" x2="905" y2="561" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="549" font-size="17" font-weight="normal" fill="#E5EAF2">NOT_CHECKED / PASSED / FAILED</text>
+<line x1="1070" y1="527" x2="1070" y2="561" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="561" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="583" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="561" x2="60" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">의미 검토</text>
+<line x1="135" y1="561" x2="135" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">semantic_status</text>
+<line x1="285" y1="561" x2="285" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(20)</text>
+<line x1="595" y1="561" x2="595" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="561" x2="805" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;NOT_REVIEWED&#x27;</text>
+<line x1="905" y1="561" x2="905" y2="595" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="583" font-size="17" font-weight="normal" fill="#E5EAF2">NOT_REVIEWED / APPROVED / REJECTED / NEEDS_REVIEW</text>
+<line x1="1070" y1="561" x2="1070" y2="595" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="595" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="617" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="595" x2="60" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">정제 출력</text>
+<line x1="135" y1="595" x2="135" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">output_json</text>
+<line x1="285" y1="595" x2="285" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">JSONB</text>
+<line x1="595" y1="595" x2="595" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="595" x2="805" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="595" x2="905" y2="629" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="617" font-size="17" font-weight="normal" fill="#E5EAF2">공통 분류+세부 조건·상한·AND/OR·원문 근거</text>
+<line x1="1070" y1="595" x2="1070" y2="629" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="629" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="651" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="629" x2="60" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">검사 내역</text>
+<line x1="135" y1="629" x2="135" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">validation_report</text>
+<line x1="285" y1="629" x2="285" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">JSONB</text>
+<line x1="595" y1="629" x2="595" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="629" x2="805" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;{}&#x27;::jsonb</text>
+<line x1="905" y1="629" x2="905" y2="663" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="651" font-size="17" font-weight="normal" fill="#E5EAF2">검사 항목·사람/모델 검토 주체·근거·시각</text>
+<line x1="1070" y1="629" x2="1070" y2="663" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="663" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="685" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="663" x2="60" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">입력 토큰</text>
+<line x1="135" y1="663" x2="135" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">input_tokens</text>
+<line x1="285" y1="663" x2="285" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="663" x2="595" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="663" x2="805" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">0</text>
+<line x1="905" y1="663" x2="905" y2="697" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="685" font-size="17" font-weight="normal" fill="#E5EAF2">실제 usage 기록</text>
+<line x1="1070" y1="663" x2="1070" y2="697" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="697" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="719" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="697" x2="60" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">출력 토큰</text>
+<line x1="135" y1="697" x2="135" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">output_tokens</text>
+<line x1="285" y1="697" x2="285" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="697" x2="595" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="697" x2="805" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">0</text>
+<line x1="905" y1="697" x2="905" y2="731" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="719" font-size="17" font-weight="normal" fill="#E5EAF2">추론 포함 여부는 제공자 usage 정의에 따름</text>
+<line x1="1070" y1="697" x2="1070" y2="731" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="731" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="753" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="731" x2="60" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">추론 토큰</text>
+<line x1="135" y1="731" x2="135" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">reasoning_tokens</text>
+<line x1="285" y1="731" x2="285" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="731" x2="595" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="731" x2="805" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">0</text>
+<line x1="905" y1="731" x2="905" y2="765" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="753" font-size="17" font-weight="normal" fill="#E5EAF2">출력에 포함된 경우 비용에 중복 합산 금지</text>
+<line x1="1070" y1="731" x2="1070" y2="765" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="765" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="787" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="765" x2="60" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">비용(USD)</text>
+<line x1="135" y1="765" x2="135" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">cost_usd</text>
+<line x1="285" y1="765" x2="285" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">NUMERIC(18,8)</text>
+<line x1="595" y1="765" x2="595" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="765" x2="805" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="765" x2="905" y2="799" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="787" font-size="17" font-weight="normal" fill="#E5EAF2">적용 단가·계산 근거는 검사 내역에 기록</text>
+<line x1="1070" y1="765" x2="1070" y2="799" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="799" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="821" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="799" x2="60" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">생성 시각</text>
+<line x1="135" y1="799" x2="135" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">created_at</text>
+<line x1="285" y1="799" x2="285" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="595" y1="799" x2="595" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="799" x2="805" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">now()</text>
+<line x1="905" y1="799" x2="905" y2="833" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="821" font-size="17" font-weight="normal" fill="#E5EAF2">큐 등록 시각</text>
+<line x1="1070" y1="799" x2="1070" y2="833" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="833" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="855" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="833" x2="60" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">완료 시각</text>
+<line x1="135" y1="833" x2="135" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">completed_at</text>
+<line x1="285" y1="833" x2="285" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="595" y1="833" x2="595" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="833" x2="805" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="833" x2="905" y2="867" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="855" font-size="17" font-weight="normal" fill="#E5EAF2">성공·실패 종료</text>
+<line x1="1070" y1="833" x2="1070" y2="867" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="867" width="1550" height="64" fill="#172A31" stroke="#444F61"/>
+<text x="72" y="892" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (input_hash, policy_version, schema_version, model_key, attempt_no)</text>
+<text x="72" y="914" font-size="17" font-weight="normal" fill="#A2E1D7">CHECK 11개: 전체 식은 설계서·DDL 참조</text>
+<rect x="1690" y="175" width="1550" height="48" fill="#222B3A" stroke="#444F61"/>
+<text x="1702" y="205" font-size="23" font-weight="bold" fill="#E5EAF2">product_normalizations  |  버전과 정제 결과 연결</text>
+<rect x="1690" y="223" width="1550" height="32" fill="#4B3828" stroke="#444F61"/>
+<text x="1697" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">키</text>
+<text x="1772" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">한글명</text>
+<text x="1922" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">컬럼</text>
+<text x="2232" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">자료형</text>
+<text x="2442" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">NULL</text>
+<text x="2542" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">기본값</text>
+<text x="2707" y="244" font-size="16" font-weight="bold" fill="#FFDBA1">설명</text>
+<rect x="1690" y="255" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="277" font-size="17" font-weight="normal" fill="#FFCF57">PK,FK</text>
+<line x1="1690" y1="255" x2="1690" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">상품 버전</text>
+<line x1="1765" y1="255" x2="1765" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">product_version_id</text>
+<line x1="1915" y1="255" x2="1915" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="2225" y1="255" x2="2225" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="255" x2="2435" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="255" x2="2535" y2="289" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="277" font-size="17" font-weight="normal" fill="#E5EAF2">현재 원문 버전과 연결</text>
+<line x1="2700" y1="255" x2="2700" y2="289" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="289" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="311" font-size="17" font-weight="normal" fill="#FFCF57">PK</text>
+<line x1="1690" y1="289" x2="1690" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">정제 필드 묶음</text>
+<line x1="1765" y1="289" x2="1765" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">field_group</text>
+<line x1="1915" y1="289" x2="1915" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(40)</text>
+<line x1="2225" y1="289" x2="2225" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="289" x2="2435" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="289" x2="2535" y2="323" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="311" font-size="17" font-weight="normal" fill="#E5EAF2">TERMS_ALL 등 스키마에서 정의</text>
+<line x1="2700" y1="289" x2="2700" y2="323" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="323" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="345" font-size="17" font-weight="normal" fill="#FFCF57">PK,FK</text>
+<line x1="1690" y1="323" x2="1690" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">정제 실행</text>
+<line x1="1765" y1="323" x2="1765" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">normalization_id</text>
+<line x1="1915" y1="323" x2="1915" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="2225" y1="323" x2="2225" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="323" x2="2435" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="323" x2="2535" y2="357" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="345" font-size="17" font-weight="normal" fill="#E5EAF2">새 정제 버전도 별도 연결 행으로 보존</text>
+<line x1="2700" y1="323" x2="2700" y2="357" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="357" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="379" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="357" x2="1690" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">현재 사용</text>
+<line x1="1765" y1="357" x2="1765" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">is_current</text>
+<line x1="1915" y1="357" x2="1915" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">BOOLEAN</text>
+<line x1="2225" y1="357" x2="2225" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="357" x2="2435" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">false</text>
+<line x1="2535" y1="357" x2="2535" y2="391" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="379" font-size="17" font-weight="normal" fill="#E5EAF2">필드 묶음별 현재 승인 연결 하나</text>
+<line x1="2700" y1="357" x2="2700" y2="391" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="391" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="413" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="391" x2="1690" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">연결 시각</text>
+<line x1="1765" y1="391" x2="1765" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">linked_at</text>
+<line x1="1915" y1="391" x2="1915" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="2225" y1="391" x2="2225" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="391" x2="2435" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">now()</text>
+<line x1="2535" y1="391" x2="2535" y2="425" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="413" font-size="17" font-weight="normal" fill="#E5EAF2">현재 원문·맥락 일치 확인 후 기록</text>
+<line x1="2700" y1="391" x2="2700" y2="425" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="425" width="1550" height="108" fill="#172A31" stroke="#444F61"/>
+<text x="1702" y="450" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (product_version_id, normalization_id)</text>
+<text x="1702" y="472" font-size="17" font-weight="normal" fill="#A2E1D7">FK (product_version_id) → product_versions (id) / DELETE RESTRICT</text>
+<text x="1702" y="494" font-size="17" font-weight="normal" fill="#A2E1D7">FK (normalization_id) → normalization_results (id) / DELETE RESTRICT</text>
+<text x="1702" y="516" font-size="17" font-weight="normal" fill="#A2E1D7">부분/표현식 UQ: UNIQUE (product_version_id, field_group) WHERE is_current</text>
+<rect x="60" y="991" width="1550" height="48" fill="#222B3A" stroke="#444F61"/>
+<text x="72" y="1021" font-size="23" font-weight="bold" fill="#E5EAF2">rag_documents  |  상품 버전별 근거 문서</text>
+<rect x="60" y="1039" width="1550" height="32" fill="#4B3828" stroke="#444F61"/>
+<text x="67" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">키</text>
+<text x="142" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">한글명</text>
+<text x="292" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">컬럼</text>
+<text x="602" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">자료형</text>
+<text x="812" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">NULL</text>
+<text x="912" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">기본값</text>
+<text x="1077" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">설명</text>
+<rect x="60" y="1071" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1093" font-size="17" font-weight="normal" fill="#FFCF57">PK</text>
+<line x1="60" y1="1071" x2="60" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">근거 문서 ID</text>
+<line x1="135" y1="1071" x2="135" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">id</text>
+<line x1="285" y1="1071" x2="285" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="1071" x2="595" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1071" x2="805" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">IDENTITY</text>
+<line x1="905" y1="1071" x2="905" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">검색·인용의 출처</text>
+<line x1="1070" y1="1071" x2="1070" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1105" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1127" font-size="17" font-weight="normal" fill="#FFCF57">FK</text>
+<line x1="60" y1="1105" x2="60" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">상품 버전</text>
+<line x1="135" y1="1105" x2="135" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">product_version_id</text>
+<line x1="285" y1="1105" x2="285" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="595" y1="1105" x2="595" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1105" x2="805" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1105" x2="905" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">다른 상품·오래된 조건 혼합 방지</text>
+<line x1="1070" y1="1105" x2="1070" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1139" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1161" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="1139" x2="60" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">문서 키</text>
+<line x1="135" y1="1139" x2="135" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">document_key</text>
+<line x1="285" y1="1139" x2="285" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="1139" x2="595" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1139" x2="805" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1139" x2="905" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">출처 내 문서·필드 집합 식별</text>
+<line x1="1070" y1="1139" x2="1070" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1173" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1195" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1173" x2="60" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">출처 종류</text>
+<line x1="135" y1="1173" x2="135" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">source_kind</text>
+<line x1="285" y1="1173" x2="285" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(24)</text>
+<line x1="595" y1="1173" x2="595" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1173" x2="805" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1173" x2="905" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">FINLIFE / FSS_PENSION / BANK_OFFICIAL</text>
+<line x1="1070" y1="1173" x2="1070" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1207" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1229" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1207" x2="60" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">출처 위치</text>
+<line x1="135" y1="1207" x2="135" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">source_locator</text>
+<line x1="285" y1="1207" x2="285" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="1207" x2="595" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1207" x2="805" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1207" x2="905" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">공식 URL 또는 API·필드 경로; 인증키 제외</text>
+<line x1="1070" y1="1207" x2="1070" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1241" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1263" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1241" x2="60" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">원천 문서 버전</text>
+<line x1="135" y1="1241" x2="135" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">source_version</text>
+<line x1="285" y1="1241" x2="285" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="1241" x2="595" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="1241" x2="805" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1241" x2="905" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">외부 개정일·버전 표기</text>
+<line x1="1070" y1="1241" x2="1070" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1275" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1297" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="60" y1="1275" x2="60" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">내용 해시</text>
+<line x1="135" y1="1275" x2="135" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">content_hash</text>
+<line x1="285" y1="1275" x2="285" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">CHAR(64)</text>
+<line x1="595" y1="1275" x2="595" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1275" x2="805" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1275" x2="905" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">문서 내용 변경 추적</text>
+<line x1="1070" y1="1275" x2="1070" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1309" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1331" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1309" x2="60" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">원문 텍스트</text>
+<line x1="135" y1="1309" x2="135" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">content_text</text>
+<line x1="285" y1="1309" x2="285" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="595" y1="1309" x2="595" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1309" x2="805" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1309" x2="905" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">AI 요약으로 원문을 대체하지 않음</text>
+<line x1="1070" y1="1309" x2="1070" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1343" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1365" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1343" x2="60" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">적용 기준일</text>
+<line x1="135" y1="1343" x2="135" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">effective_on</text>
+<line x1="285" y1="1343" x2="285" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">DATE</text>
+<line x1="595" y1="1343" x2="595" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="805" y1="1343" x2="805" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="905" y1="1343" x2="905" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">출처가 명시한 경우; 수집일과 구분</text>
+<line x1="1070" y1="1343" x2="1070" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1377" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1399" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1377" x2="60" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">출처 확인</text>
+<line x1="135" y1="1377" x2="135" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">verification_status</text>
+<line x1="285" y1="1377" x2="285" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(16)</text>
+<line x1="595" y1="1377" x2="595" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1377" x2="805" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;UNVERIFIED&#x27;</text>
+<line x1="905" y1="1377" x2="905" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">UNVERIFIED / VERIFIED / REJECTED</text>
+<line x1="1070" y1="1377" x2="1070" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1411" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="67" y="1433" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1411" x2="60" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">검색 준비 상태</text>
+<line x1="135" y1="1411" x2="135" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">index_status</text>
+<line x1="285" y1="1411" x2="285" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">VARCHAR(16)</text>
+<line x1="595" y1="1411" x2="595" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1411" x2="805" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">&#x27;PENDING&#x27;</text>
+<line x1="905" y1="1411" x2="905" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">PENDING / READY / FAILED / ARCHIVED</text>
+<line x1="1070" y1="1411" x2="1070" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1445" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="67" y="1467" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="60" y1="1445" x2="60" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="142" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">확보 시각</text>
+<line x1="135" y1="1445" x2="135" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="292" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">acquired_at</text>
+<line x1="285" y1="1445" x2="285" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="602" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">TIMESTAMPTZ</text>
+<line x1="595" y1="1445" x2="595" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="812" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="805" y1="1445" x2="805" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="912" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">now()</text>
+<line x1="905" y1="1445" x2="905" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<text x="1077" y="1467" font-size="17" font-weight="normal" fill="#E5EAF2">수집 또는 확인 시각</text>
+<line x1="1070" y1="1445" x2="1070" y2="1479" stroke="#3E4654" stroke-width="2"/>
+<rect x="60" y="1479" width="1550" height="108" fill="#172A31" stroke="#444F61"/>
+<text x="72" y="1504" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (product_version_id, document_key, content_hash)</text>
+<text x="72" y="1526" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (id, product_version_id)</text>
+<text x="72" y="1548" font-size="17" font-weight="normal" fill="#A2E1D7">FK (product_version_id) → product_versions (id) / DELETE RESTRICT</text>
+<text x="72" y="1570" font-size="17" font-weight="normal" fill="#A2E1D7">CHECK 4개: 전체 식은 설계서·DDL 참조</text>
+<rect x="1690" y="991" width="1550" height="48" fill="#222B3A" stroke="#444F61"/>
+<text x="1702" y="1021" font-size="23" font-weight="bold" fill="#E5EAF2">rag_chunks  |  근거 문단</text>
+<rect x="1690" y="1039" width="1550" height="32" fill="#4B3828" stroke="#444F61"/>
+<text x="1697" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">키</text>
+<text x="1772" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">한글명</text>
+<text x="1922" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">컬럼</text>
+<text x="2232" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">자료형</text>
+<text x="2442" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">NULL</text>
+<text x="2542" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">기본값</text>
+<text x="2707" y="1060" font-size="16" font-weight="bold" fill="#FFDBA1">설명</text>
+<rect x="1690" y="1071" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1093" font-size="17" font-weight="normal" fill="#FFCF57">PK</text>
+<line x1="1690" y1="1071" x2="1690" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">근거 구간 ID</text>
+<line x1="1765" y1="1071" x2="1765" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">id</text>
+<line x1="1915" y1="1071" x2="1915" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="2225" y1="1071" x2="2225" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1071" x2="2435" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">IDENTITY</text>
+<line x1="2535" y1="1071" x2="2535" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1093" font-size="17" font-weight="normal" fill="#E5EAF2">생성문 근거 ID로 사용</text>
+<line x1="2700" y1="1071" x2="2700" y2="1105" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1105" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="1127" font-size="17" font-weight="normal" fill="#FFCF57">FK</text>
+<line x1="1690" y1="1105" x2="1690" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">문서</text>
+<line x1="1765" y1="1105" x2="1765" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">document_id</text>
+<line x1="1915" y1="1105" x2="1915" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="2225" y1="1105" x2="2225" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1105" x2="2435" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1105" x2="2535" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1127" font-size="17" font-weight="normal" fill="#E5EAF2">rag_documents와 버전 복합 참조</text>
+<line x1="2700" y1="1105" x2="2700" y2="1139" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1139" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1161" font-size="17" font-weight="normal" fill="#FFCF57">FK</text>
+<line x1="1690" y1="1139" x2="1690" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">상품 버전</text>
+<line x1="1765" y1="1139" x2="1765" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">product_version_id</text>
+<line x1="1915" y1="1139" x2="1915" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">BIGINT</text>
+<line x1="2225" y1="1139" x2="2225" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1139" x2="2435" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1139" x2="2535" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1161" font-size="17" font-weight="normal" fill="#E5EAF2">문서의 상품 버전과 일치</text>
+<line x1="2700" y1="1139" x2="2700" y2="1173" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1173" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="1195" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="1690" y1="1173" x2="1690" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">구간 순서</text>
+<line x1="1765" y1="1173" x2="1765" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">chunk_no</text>
+<line x1="1915" y1="1173" x2="1915" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">INTEGER</text>
+<line x1="2225" y1="1173" x2="2225" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1173" x2="2435" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1173" x2="2535" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1195" font-size="17" font-weight="normal" fill="#E5EAF2">문서 내 순서</text>
+<line x1="2700" y1="1173" x2="2700" y2="1207" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1207" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1229" font-size="17" font-weight="normal" fill="#FFCF57">UQ</text>
+<line x1="1690" y1="1207" x2="1690" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">분할 기준 버전</text>
+<line x1="1765" y1="1207" x2="1765" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">chunker_version</text>
+<line x1="1915" y1="1207" x2="1915" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="2225" y1="1207" x2="2225" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1207" x2="2435" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1207" x2="2535" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1229" font-size="17" font-weight="normal" fill="#E5EAF2">분할 기준 변경 시 별도 구간</text>
+<line x1="2700" y1="1207" x2="2700" y2="1241" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1241" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="1263" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1241" x2="1690" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">원문 구절</text>
+<line x1="1765" y1="1241" x2="1765" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">chunk_text</text>
+<line x1="1915" y1="1241" x2="1915" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="2225" y1="1241" x2="2225" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1241" x2="2435" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1241" x2="2535" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1263" font-size="17" font-weight="normal" fill="#E5EAF2">상한·예외를 문맥과 함께 보존</text>
+<line x1="2700" y1="1241" x2="2700" y2="1275" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1275" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1297" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1275" x2="1690" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">구간 해시</text>
+<line x1="1765" y1="1275" x2="1765" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">content_hash</text>
+<line x1="1915" y1="1275" x2="1915" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">CHAR(64)</text>
+<line x1="2225" y1="1275" x2="2225" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">NOT NULL</text>
+<line x1="2435" y1="1275" x2="2435" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1275" x2="2535" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1297" font-size="17" font-weight="normal" fill="#E5EAF2">원문 재사용 판단</text>
+<line x1="2700" y1="1275" x2="2700" y2="1309" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1309" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="1331" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1309" x2="1690" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">시작 위치</text>
+<line x1="1765" y1="1309" x2="1765" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">start_offset</text>
+<line x1="1915" y1="1309" x2="1915" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">INTEGER</text>
+<line x1="2225" y1="1309" x2="2225" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="2435" y1="1309" x2="2435" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1309" x2="2535" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1331" font-size="17" font-weight="normal" fill="#E5EAF2">문서 문자 위치; 단위는 스키마에서 고정</text>
+<line x1="2700" y1="1309" x2="2700" y2="1343" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1343" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1365" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1343" x2="1690" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">종료 위치</text>
+<line x1="1765" y1="1343" x2="1765" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">end_offset</text>
+<line x1="1915" y1="1343" x2="1915" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">INTEGER</text>
+<line x1="2225" y1="1343" x2="2225" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="2435" y1="1343" x2="2435" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1343" x2="2535" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1365" font-size="17" font-weight="normal" fill="#E5EAF2">끝 위치는 미포함</text>
+<line x1="2700" y1="1343" x2="2700" y2="1377" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1377" width="1550" height="34" fill="#292F3A" stroke="#444F61"/>
+<text x="1697" y="1399" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1377" x2="1690" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">임베딩 모델</text>
+<line x1="1765" y1="1377" x2="1765" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">embedding_model</text>
+<line x1="1915" y1="1377" x2="1915" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="2225" y1="1377" x2="2225" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="2435" y1="1377" x2="2435" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1377" x2="2535" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1399" font-size="17" font-weight="normal" fill="#E5EAF2">의미 검색을 쓰는 경우만</text>
+<line x1="2700" y1="1377" x2="2700" y2="1411" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1411" width="1550" height="34" fill="#20252E" stroke="#444F61"/>
+<text x="1697" y="1433" font-size="17" font-weight="normal" fill="#FFCF57"></text>
+<line x1="1690" y1="1411" x2="1690" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="1772" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">외부 인덱스 키</text>
+<line x1="1765" y1="1411" x2="1765" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="1922" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">external_index_key</text>
+<line x1="1915" y1="1411" x2="1915" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="2232" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">TEXT</text>
+<line x1="2225" y1="1411" x2="2225" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="2442" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">NULL</text>
+<line x1="2435" y1="1411" x2="2435" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="2542" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">—</text>
+<line x1="2535" y1="1411" x2="2535" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<text x="2707" y="1433" font-size="17" font-weight="normal" fill="#E5EAF2">벡터 DB는 미정; 단순 DB 검색이면 NULL</text>
+<line x1="2700" y1="1411" x2="2700" y2="1445" stroke="#3E4654" stroke-width="2"/>
+<rect x="1690" y="1445" width="1550" height="108" fill="#172A31" stroke="#444F61"/>
+<text x="1702" y="1470" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (document_id, chunker_version, chunk_no)</text>
+<text x="1702" y="1492" font-size="17" font-weight="normal" fill="#A2E1D7">UQ (id, product_version_id)</text>
+<text x="1702" y="1514" font-size="17" font-weight="normal" fill="#A2E1D7">FK (document_id, product_version_id) → rag_documents (id, product_version_id) / DELETE RESTRICT</text>
+<text x="1702" y="1536" font-size="17" font-weight="normal" fill="#A2E1D7">CHECK 4개: 전체 식은 설계서·DDL 참조</text>
+<text x="60" y="1667" font-size="20" font-weight="normal" fill="#A8B6CB">표의 FK는 실제 관계입니다. 전체 관계·CASCADE 경로와 애플리케이션 검사 항목은 ERD_설계서.md에 정리했습니다.</text>
+</g></svg>
