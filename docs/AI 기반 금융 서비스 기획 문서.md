@@ -70,11 +70,11 @@
 
 #### ① 시스템 컨텍스트
 
-![system-context](C:\Users\dudql\Desktop\TIL_study\finance_product_recommend\docs\system-context.png)
+![system-context](system-context.png)
 
 #### ② 내부 논리 구조 초안 (시스템 내부 요소의 구조 초안)
 
-![logical-architecture-draft](C:\Users\dudql\Desktop\TIL_study\finance_product_recommend\docs\logical-architecture-draft.png)
+![logical-architecture-draft](logical-architecture-draft.png)
 
 ## 4. 시스템의 행동 작성
 

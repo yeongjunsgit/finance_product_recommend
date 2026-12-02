@@ -2,30 +2,30 @@
 
 작성·공식 문서 확인일: **2026-11-26 (한국 시간)**
 
-이 문서는 [행동별 데이터 정의](../서비스_행동별_데이터_출처_처리결과.md)를 테이블·컬럼·관계·제약조건으로 옮긴 설계안이다. 첨부 예시의 **키 / 한글명 / 컬럼 / 자료형 / NULL / 기본값 / 설명** 형식으로 작성했다. 기존 [추천 설계 초안](../적금_추천_설계_초안.md)에서 수집 범위·실행·페이지, 확정 조건 버전·질문, RAG 문서·실행별 인용을 구체화했다. 기존 초안을 자동으로 교체하거나 운영 DB에 적용한 것은 아니다.
+이 문서는 [행동별 데이터 정의](../서비스_행동별_데이터_출처_처리결과.md)를 테이블·컬럼·관계·제약조건으로 옮긴 설계안이다. 첨부 예시의 **키 / 한글명 / 컬럼 / 자료형 / NULL / 기본값 / 설명** 형식으로 작성했다. 기존 [추천 설계 초안](../../study/tmp/적금_추천_설계_초안.md)에서 수집 범위·실행·페이지, 확정 조건 버전·질문, RAG 문서·실행별 인용을 구체화했다. 기존 초안을 자동으로 교체하거나 운영 DB에 적용한 것은 아니다.
 
 ## 설계 범위와 읽는 순서
 
 - **PostgreSQL 19 기준 참조 설계**다. PostgreSQL 19 공식 문서에서 제약조건·자료형을 확인했으며 실제 DB·프레임워크 선택을 확정하지 않는다.
-- 현재 시나리오의 로그인 회원 상담과 **OAuth/OIDC 소셜 로그인 전용**을 기준으로 한다. 제공자는 미정이다. 비회원·자체 비밀번호 로그인·장기 사용자 선호·알림·보유 계약 진단·직접 금융 거래·운영자 화면은 범위 밖이다. [OAuth 변경 설계](./OAuth_로그인_설계.md)에 계정 연결·검증·이전 방침을 정리했다.
+- 현재 시나리오의 로그인 회원 상담과 **OAuth/OIDC 소셜 로그인 전용**을 기준으로 한다. 제공자는 미정이다. 비회원·자체 비밀번호 로그인·장기 사용자 선호·알림·보유 계약 진단·직접 금융 거래·운영자 화면은 범위 밖이다. [OAuth 변경 설계](OAuth_로그인_설계.md)에 계정 연결·검증·이전 방침을 정리했다.
 - 예금·적금·대출 4종은 현재 MVP 상품이다. 연금저축 테이블은 기존에 검토한 **확장 영역**이며 배포 범위를 변경하지 않는다.
 - 회원 표만 그린 스크린샷은 형식 참고다. 닉네임 UNIQUE·고정 길이 비밀번호 해시 등은 그대로 복제하지 않고 이 서비스의 요구에 맞춰 설계했다.
-- 먼저 관계 개요를 보고, 6개 상세 표 이미지에서 컬럼을 확인한 다음 이 문서의 제약·삭제 정책을 읽는다. 모든 실제 FK는 하단 목록과 [schema.sql](./schema.sql)에 있다.
+- 먼저 관계 개요를 보고, 6개 상세 표 이미지에서 컬럼을 확인한 다음 이 문서의 제약·삭제 정책을 읽는다. 모든 실제 FK는 하단 목록과 [schema.sql](schema.sql)에 있다.
 
-![ERD 관계 개요](./00-overview.png)
+![ERD 관계 개요](00-overview.png)
 
-[확대·편집용 관계 개요 SVG](./00-overview.svg)
+[확대·편집용 관계 개요 SVG](00-overview.svg)
 
-**실제 테이블 연결선:** [전체 37개 테이블·59개 FK 관계도 SVG](./07-full-relations.svg). 그림이 크므로 영역별 관계도부터 읽어도 된다. 선의 방향은 부모 → 자식이고, 초록은 CASCADE, 회색은 RESTRICT, 주황 점선은 지연 NO ACTION이다. `1 / 0..1 / 0..N`은 FK와 유일성으로 표현 가능한 관계의 최대 범위이며 부모에 자식이 반드시 있어야 함을 보장하지 않는다.
+**실제 테이블 연결선:** [전체 37개 테이블·59개 FK 관계도 SVG](07-full-relations.svg). 그림이 크므로 영역별 관계도부터 읽어도 된다. 선의 방향은 부모 → 자식이고, 초록은 CASCADE, 회색은 RESTRICT, 주황 점선은 지연 NO ACTION이다. `1 / 0..1 / 0..N`은 FK와 유일성으로 표현 가능한 관계의 최대 범위이며 부모에 자식이 반드시 있어야 함을 보장하지 않는다.
 
 | 산출물 | 용도 |
 |---|---|
 | 이 문서 | 전 컬럼 정의·NOT NULL·기본값·UNIQUE·CHECK·FK·삭제 정책과 설계 이유 |
 | `01`~`06` 상세 SVG·PNG | 첨부 표 형식의 확대 가능한 테이블별 ERD |
-| [schema.sql](./schema.sql) | 같은 메타데이터에서 생성한 PostgreSQL DDL; 실제 서비스에 미적용 |
-| [schema.json](./schema.json) | 컬럼·제약·FK의 기계 판독용 정의 |
-| [전체 관계도 DOT](./07-full-relations.dot) | Graphviz 등에서 다시 편집·배치할 수 있는 관계 원본 |
-| [검증 결과](./validation-results.json) | 수행한 스키마 검사 범위와 결과; 상세 한계는 이 문서 마지막 절 |
+| [schema.sql](schema.sql) | 같은 메타데이터에서 생성한 PostgreSQL DDL; 실제 서비스에 미적용 |
+| [schema.json](schema.json) | 컬럼·제약·FK의 기계 판독용 정의 |
+| [전체 관계도 DOT](07-full-relations.dot) | Graphviz 등에서 다시 편집·배치할 수 있는 관계 원본 |
+| [검증 결과](validation-results.json) | 수행한 스키마 검사 범위와 결과; 상세 한계는 이 문서 마지막 절 |
 
 ## 표기와 공통 자료형
 
@@ -92,9 +92,9 @@
 
 ## 수집 실행과 페이지
 
-![확대·편집용 표 SVG](./01-collection.svg) 
+![확대·편집용 표 SVG](01-collection.svg)
 
-![실제 FK 연결선 관계도](./01-collection.relations.svg)
+![실제 FK 연결선 관계도](01-collection.relations.svg)
 
 
 ### collection_scopes — 수집 범위
@@ -193,9 +193,9 @@
 
 ## 상품·버전·등재 상태
 
-![확대·편집용 표 SVG](./02-catalog.svg)
+![확대·편집용 표 SVG](02-catalog.svg)
 
- ![실제 FK 연결선 관계도](./02-catalog.relations.svg)
+ ![실제 FK 연결선 관계도](02-catalog.relations.svg)
 
 
 ### institutions — 금융회사
@@ -375,9 +375,9 @@
 
 ## 상품군별 조건과 금리
 
-![상품군별 조건과 금리](./03-terms.png)
+![상품군별 조건과 금리](03-terms.png)
 
-[확대·편집용 표 SVG](./03-terms.svg) · [실제 FK 연결선 관계도](./03-terms.relations.svg)
+[확대·편집용 표 SVG](03-terms.svg) · [실제 FK 연결선 관계도](03-terms.relations.svg)
 
 
 ### savings_product_terms — 예·적금 기본 조건
@@ -555,9 +555,9 @@
 
 ## AI 정제와 RAG 근거
 
-![AI 정제와 RAG 근거](./04-ai-rag.png)
+![AI 정제와 RAG 근거](04-ai-rag.png)
 
-[확대·편집용 표 SVG](./04-ai-rag.svg) · [실제 FK 연결선 관계도](./04-ai-rag.relations.svg)
+[확대·편집용 표 SVG](04-ai-rag.svg) · [실제 FK 연결선 관계도](04-ai-rag.relations.svg)
 
 
 ### normalization_results — AI 문장 정제 실행
@@ -687,9 +687,9 @@
 
 ## 회원·OAuth·상담·조건·질문
 
-![회원·OAuth·상담·조건·질문](./05-consultation.png)
+![회원·OAuth·상담·조건·질문](05-consultation.png)
 
-[확대·편집용 표 SVG](./05-consultation.svg) · [실제 FK 연결선 관계도](./05-consultation.relations.svg)
+[확대·편집용 표 SVG](05-consultation.svg) · [실제 FK 연결선 관계도](05-consultation.relations.svg)
 
 
 ### users — 회원
@@ -949,9 +949,9 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 
 ## 추천 실행·후보·설명 근거
 
-![추천 실행·후보·설명 근거](./06-recommendation.png)
+![추천 실행·후보·설명 근거](06-recommendation.png)
 
-[확대·편집용 표 SVG](./06-recommendation.svg) · [실제 FK 연결선 관계도](./06-recommendation.relations.svg)
+[확대·편집용 표 SVG](06-recommendation.svg) · [실제 FK 연결선 관계도](06-recommendation.relations.svg)
 
 
 ### recommendations — 추천 실행
@@ -1259,7 +1259,7 @@ PK·UNIQUE는 PostgreSQL에서 유일 인덱스를 제공하므로 같은 목적
 
 ## 검증 범위·남은 결정
 
-생성 파일과 DDL은 같은 메타데이터를 사용한다. 구조·FK·제약조건 동작 검사 결과는 [validation-results.json](./validation-results.json)에 기록한다. 테스트 엔진과 버전, 실행한 검사·미실행 항목은 해당 파일을 기준으로 보고하며 운영 PostgreSQL 19에 배포한 것으로 취급하지 않는다.
+생성 파일과 DDL은 같은 메타데이터를 사용한다. 구조·FK·제약조건 동작 검사 결과는 [validation-results.json](validation-results.json)에 기록한다. 테스트 엔진과 버전, 실행한 검사·미실행 항목은 해당 파일을 기준으로 보고하며 운영 PostgreSQL 19에 배포한 것으로 취급하지 않는다.
 
 실제 API 실응답의 상품·옵션 식별키, 사업자 옵션 차원, 연금 상품 매핑·단위, 타입별 상세의 완전성, JSON 스키마, 비회원 범위, 재추천의 상담 연결 정책, 원문 보존 기간과 DB 채택은 구현 전에 확정한다. 개인정보·금융상품 처리의 법적 적합성을 DDL이 보장하지 않는다.
 

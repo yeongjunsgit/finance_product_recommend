@@ -1,0 +1,52 @@
+[
+  {
+    "source": "docs/금융 상품 추천 데이터 흐름(서비스 흐름과 아키텍쳐 설계).md",
+    "target": "study/금융 상품 추천 데이터 흐름(서비스 흐름과 아키텍쳐 설계).md",
+    "sha256": "A27E9E4194E67D131264D116AAF0F378F361A826214CF22EC3D8517B01C51847"
+  },
+  {
+    "source": "docs/erd/테이블과_시스템행동_해설.md",
+    "target": "study/테이블과_시스템행동_해설.md",
+    "sha256": "54F0873F1CF9798C7C256A726DE4190AFFA927ACEC4CF28F36084749F88C23E6"
+  },
+  {
+    "source": "docs/금융상품_추천_서비스_통합_기획_보고서.md",
+    "target": "study/tmp/금융상품_추천_서비스_통합_기획_보고서.md",
+    "sha256": "1EE284281A0BA5842AA8B02658308C64014BB4622AF6BFCF59C85E4CE1D0B94A"
+  },
+  {
+    "source": "docs/적금_추천_설계_초안.md",
+    "target": "study/tmp/적금_추천_설계_초안.md",
+    "sha256": "8A122C76DF05F5601B92ECDB08EDCC2256E994968727ED9A5CC91D71E2CC4B3A"
+  },
+  {
+    "source": "docs/savings-recommendation-erd.svg",
+    "target": "study/tmp/savings-recommendation-erd.svg",
+    "sha256": "18814E1E4EBA7471BC58CFBB2E569ADA32B39CF07D73D038B96EEA18B72CD7D2"
+  },
+  {
+    "source": "docs/공시데이터_AI_정제와_토큰_예산_검토.md",
+    "target": "study/research/공시데이터_AI_정제와_토큰_예산_검토.md",
+    "sha256": "9994A1656172EB75ED436891F1C91B62FF4309C71E757B3BC157906C53F40E95"
+  },
+  {
+    "source": "docs/analyze-finlife-tokens.py",
+    "target": "study/research/analyze-finlife-tokens.py",
+    "sha256": "967EDE831FFF1D3EAB28D5EC9D834BE0BA63E79D4EE75A6870F6148726BA3860"
+  },
+  {
+    "source": "docs/check-finlife-specs.py",
+    "target": "study/research/check-finlife-specs.py",
+    "sha256": "D8A011B7E7321C6F5E683572FA01E6208CAF7EDAD7938C35E2D94D97E81BDF0D"
+  },
+  {
+    "source": "docs/finlife-api-spec-check.json",
+    "target": "study/research/finlife-api-spec-check.json",
+    "sha256": "E9EE121B56CF4551A82B5FBADC6B96180D81A88CDB3F757FB50F1C4B5F286E91"
+  },
+  {
+    "source": "docs/finlife-token-analysis.json",
+    "target": "study/research/finlife-token-analysis.json",
+    "sha256": "1C9449FB2D7964198B35EF738A459D46F030579BCC6FF3074559824FEECE79FF"
+  }
+]

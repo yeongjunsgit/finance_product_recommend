@@ -13,7 +13,7 @@
 - 우대조건 `spcl_cnd`와 임시 ID만 보내면 4,345토큰이다. 이 필드 원문은 79건 중 서로 다른 문자열 57개다. 중복에는 짧은 ‘없음’ 등이 포함돼 건수 감소가 토큰 감소와 비례하지 않는다.
 - 위 수치는 텍스트 페이로드 측정값이다. 실제 API의 메시지 포장·정식 출력 스키마·지침·응답·추론·재시도는 포함하지 않는다. 모델별 토큰 계산법도 다를 수 있다.
 
-결과: [첨부 분석 JSON](./finlife-token-analysis.json). 재현 스크립트: [analyze-finlife-tokens.py](./analyze-finlife-tokens.py). 첨부 원문은 저장소에 복사하지 않았다.
+결과: [첨부 분석 JSON](finlife-token-analysis.json). 재현 스크립트: [analyze-finlife-tokens.py](analyze-finlife-tokens.py). 첨부 원문은 저장소에 복사하지 않았다.
 
 ## 2. 공식 7개 상품군의 명세 및 공개 예시 확인
 
@@ -43,7 +43,7 @@
 - [개인신용대출](https://finlife.fss.or.kr/finlife/api/indvlCrdtApi/list.do?menuNo=700057), [개인사업자대출](https://finlife.fss.or.kr/finlife/api/indvlBusiApi/list.do?menuNo=700075)
 - [연금저축 이관 안내](https://finlife.fss.or.kr/finlife/api/anntySvingsApi/list.do?menuNo=700054), [현행 상품별 명세](https://www.fss.or.kr/fss/lifeplan/devlopGuide/listInfo4.do?menuNo=201053), [보험 명세](https://www.fss.or.kr/fss/lifeplan/devlopGuide/listInfo3.do?menuNo=201053)
 
-재확인 결과: [공식 명세 확인 JSON](./finlife-api-spec-check.json). 확인 스크립트: [check-finlife-specs.py](./check-finlife-specs.py).
+재확인 결과: [공식 명세 확인 JSON](finlife-api-spec-check.json). 확인 스크립트: [check-finlife-specs.py](check-finlife-specs.py).
 
 ## 3. 정제 목표: 원문을 덮어쓰지 않고 분류와 조건을 추가
 
