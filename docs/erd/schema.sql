@@ -1008,6 +1008,7 @@ CREATE TABLE condition_versions (
     needed_on DATE,
     sort_key VARCHAR(40),
     extra_conditions JSONB DEFAULT '{}'::jsonb NOT NULL,
+    benefit_preferences JSONB DEFAULT '[]'::jsonb NOT NULL,
     change_json JSONB DEFAULT '{}'::jsonb NOT NULL,
     source_message_id BIGINT,
     application_method VARCHAR(24) NOT NULL,
@@ -1015,15 +1016,16 @@ CREATE TABLE condition_versions (
     CONSTRAINT pk_condition_versions PRIMARY KEY (id),
     CONSTRAINT uq_condition_versions_1 UNIQUE (consultation_id, version_no),
     CONSTRAINT uq_condition_versions_2 UNIQUE (id, consultation_id),
-    CONSTRAINT ck_condition_versions_1 CHECK (version_no > 0),
-    CONSTRAINT ck_condition_versions_2 CHECK (jsonb_typeof(extra_conditions) = 'object'),
-    CONSTRAINT ck_condition_versions_3 CHECK (jsonb_typeof(change_json) = 'object'),
-    CONSTRAINT ck_condition_versions_4 CHECK (application_method IN ('EXPLICIT_REQUEST', 'CONFIRMED', 'INITIAL')),
-    CONSTRAINT ck_condition_versions_5 CHECK (monthly_amount_won IS NULL OR monthly_amount_won > 0),
-    CONSTRAINT ck_condition_versions_6 CHECK (lump_sum_won IS NULL OR lump_sum_won > 0),
-    CONSTRAINT ck_condition_versions_7 CHECK (loan_amount_won IS NULL OR loan_amount_won > 0),
-    CONSTRAINT ck_condition_versions_8 CHECK (term_months IS NULL OR term_months > 0),
-    CONSTRAINT ck_condition_versions_9 CHECK (product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION'))
+    CONSTRAINT ck_condition_versions_1 CHECK (jsonb_typeof(benefit_preferences) = 'array'),
+    CONSTRAINT ck_condition_versions_2 CHECK (version_no > 0),
+    CONSTRAINT ck_condition_versions_3 CHECK (jsonb_typeof(extra_conditions) = 'object'),
+    CONSTRAINT ck_condition_versions_4 CHECK (jsonb_typeof(change_json) = 'object'),
+    CONSTRAINT ck_condition_versions_5 CHECK (application_method IN ('EXPLICIT_REQUEST', 'CONFIRMED', 'INITIAL')),
+    CONSTRAINT ck_condition_versions_6 CHECK (monthly_amount_won IS NULL OR monthly_amount_won > 0),
+    CONSTRAINT ck_condition_versions_7 CHECK (lump_sum_won IS NULL OR lump_sum_won > 0),
+    CONSTRAINT ck_condition_versions_8 CHECK (loan_amount_won IS NULL OR loan_amount_won > 0),
+    CONSTRAINT ck_condition_versions_9 CHECK (term_months IS NULL OR term_months > 0),
+    CONSTRAINT ck_condition_versions_10 CHECK (product_type IN ('DEPOSIT', 'SAVING', 'MORTGAGE', 'JEONSE', 'CREDIT', 'BUSINESS_LOAN', 'PENSION'))
 );
 
 COMMENT ON TABLE condition_versions IS '현재 조건과 과거 입력을 분리하는 불변 조건 버전';
@@ -1053,6 +1055,8 @@ COMMENT ON COLUMN condition_versions.needed_on IS '자금 필요일; 사용자�
 COMMENT ON COLUMN condition_versions.sort_key IS '정렬 기준; 상품군별 허용 기준은 서버 스키마로 검증';
 
 COMMENT ON COLUMN condition_versions.extra_conditions IS '추가 조건; 우대 의향·상환 방식·CB/점수 등; 위 공통 컬럼과 중복 금지';
+
+COMMENT ON COLUMN condition_versions.benefit_preferences IS '우대 제외 선택; 범위가 확인된 condition-preference-v1 선택; 과거 버전 유지';
 
 COMMENT ON COLUMN condition_versions.change_json IS '변경 내용; 추가·변경·해제와 이전 값';
 
@@ -1265,6 +1269,9 @@ CREATE TABLE recommendation_items (
     calculation_json JSONB NOT NULL,
     assumptions_json JSONB NOT NULL,
     rule_evidence_json JSONB NOT NULL,
+    candidate_group VARCHAR(24) NOT NULL,
+    presentation_version TEXT NOT NULL,
+    presentation_snapshot JSONB NOT NULL,
     reason_text TEXT,
     CONSTRAINT pk_recommendation_items PRIMARY KEY (id),
     CONSTRAINT uq_recommendation_items_1 UNIQUE (recommendation_id, rank_no),
@@ -1275,7 +1282,13 @@ CREATE TABLE recommendation_items (
     CONSTRAINT ck_recommendation_items_2 CHECK (jsonb_typeof(product_snapshot) = 'object'),
     CONSTRAINT ck_recommendation_items_3 CHECK (jsonb_typeof(calculation_json) = 'object'),
     CONSTRAINT ck_recommendation_items_4 CHECK (jsonb_typeof(assumptions_json) = 'object'),
-    CONSTRAINT ck_recommendation_items_5 CHECK (jsonb_typeof(rule_evidence_json) = 'object')
+    CONSTRAINT ck_recommendation_items_5 CHECK (jsonb_typeof(rule_evidence_json) = 'object'),
+    CONSTRAINT ck_recommendation_items_6 CHECK (candidate_group IN ('CURRENT_MATCH', 'NEEDS_CONFIRMATION')),
+    CONSTRAINT ck_recommendation_items_7 CHECK (jsonb_typeof(presentation_snapshot) = 'object'),
+    CONSTRAINT ck_recommendation_items_8 CHECK (presentation_snapshot ?& ARRAY['rate_breakdown','unconfirmed_conditions','follow_up_prompts']),
+    CONSTRAINT ck_recommendation_items_9 CHECK (jsonb_typeof(presentation_snapshot->'rate_breakdown') = 'object'),
+    CONSTRAINT ck_recommendation_items_10 CHECK (jsonb_typeof(presentation_snapshot->'unconfirmed_conditions') = 'array'),
+    CONSTRAINT ck_recommendation_items_11 CHECK (jsonb_typeof(presentation_snapshot->'follow_up_prompts') = 'array')
 );
 
 COMMENT ON TABLE recommendation_items IS '표시 후보와 당시 금리·조건·계산·추천 이유';
@@ -1303,6 +1316,12 @@ COMMENT ON COLUMN recommendation_items.calculation_json IS '계산 결과; 예�
 COMMENT ON COLUMN recommendation_items.assumptions_json IS '계산 가정; 원금·기간·금리 출처·세금·누락 비용 등';
 
 COMMENT ON COLUMN recommendation_items.rule_evidence_json IS '서버 비교 근거; 실제로 성립한 근거·비교 범위';
+
+COMMENT ON COLUMN recommendation_items.candidate_group IS '후보 그룹; CURRENT_MATCH / NEEDS_CONFIRMATION';
+
+COMMENT ON COLUMN recommendation_items.presentation_version IS '표시 명세 버전; recommendation-presentation-v1';
+
+COMMENT ON COLUMN recommendation_items.presentation_snapshot IS '당시 표시 결과; 금리 구성·미확인 안내·선택 질문; 과거 조회의 기준';
 
 COMMENT ON COLUMN recommendation_items.reason_text IS '최종 추천 이유; 표시한 설명; 참조 근거는 별도 표';
 
@@ -1407,6 +1426,162 @@ COMMENT ON COLUMN claim_evidence.evidence_id IS '검색 근거; retrieval_eviden
 COMMENT ON COLUMN claim_evidence.recommendation_id IS '추천 실행; 두 부모의 실행과 동일';
 
 COMMENT ON COLUMN claim_evidence.item_id IS '추천 후보; 두 부모의 후보와 동일';
+
+CREATE TABLE product_conditions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
+    product_version_id BIGINT NOT NULL,
+    normalization_id BIGINT NOT NULL,
+    condition_key TEXT NOT NULL,
+    condition_role VARCHAR(20) NOT NULL,
+    timing VARCHAR(20) NOT NULL,
+    support_status VARCHAR(16) NOT NULL,
+    source_text TEXT NOT NULL,
+    source_locator TEXT NOT NULL,
+    schema_version TEXT NOT NULL,
+    definition_json JSONB NOT NULL,
+    unresolved_reasons JSONB DEFAULT '[]'::jsonb NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_product_conditions PRIMARY KEY (id),
+    CONSTRAINT uq_product_conditions_1 UNIQUE (product_version_id, normalization_id, condition_key),
+    CONSTRAINT uq_product_conditions_2 UNIQUE (id, product_version_id),
+    CONSTRAINT ck_product_conditions_1 CHECK (condition_role IN ('ELIGIBILITY', 'MAINTENANCE', 'BENEFIT', 'UNRESOLVED')),
+    CONSTRAINT ck_product_conditions_2 CHECK (timing IN ('CURRENT', 'BEFORE_JOIN', 'AFTER_JOIN', 'MIXED', 'EXTERNAL', 'UNKNOWN')),
+    CONSTRAINT ck_product_conditions_3 CHECK (support_status IN ('SUPPORTED', 'UNSUPPORTED', 'AMBIGUOUS')),
+    CONSTRAINT ck_product_conditions_4 CHECK (jsonb_typeof(definition_json) = 'object'),
+    CONSTRAINT ck_product_conditions_5 CHECK (jsonb_typeof(unresolved_reasons) = 'array'),
+    CONSTRAINT ck_product_conditions_6 CHECK (length(btrim(source_text)) > 0),
+    CONSTRAINT ck_product_conditions_7 CHECK (support_status = 'SUPPORTED' OR jsonb_array_length(unresolved_reasons) > 0)
+);
+
+COMMENT ON TABLE product_conditions IS '상품 버전·정제 실행별 불변 조건; 미지원 조건도 원문으로 보존';
+
+COMMENT ON COLUMN product_conditions.id IS '조건 ID; 조건 판정과 검토의 참조 대상';
+
+COMMENT ON COLUMN product_conditions.product_version_id IS '상품 버전; 원문 소속';
+
+COMMENT ON COLUMN product_conditions.normalization_id IS '정제 실행; 해석·모델·정책 버전 추적';
+
+COMMENT ON COLUMN product_conditions.condition_key IS '조건 키; 해당 상품 버전·정제 결과 안에서 유일';
+
+COMMENT ON COLUMN product_conditions.condition_role IS '조건 역할; ELIGIBILITY / MAINTENANCE / BENEFIT / UNRESOLVED';
+
+COMMENT ON COLUMN product_conditions.timing IS '조건 시점; CURRENT / BEFORE_JOIN / AFTER_JOIN / MIXED / EXTERNAL / UNKNOWN';
+
+COMMENT ON COLUMN product_conditions.support_status IS '서버 지원; SUPPORTED / UNSUPPORTED / AMBIGUOUS';
+
+COMMENT ON COLUMN product_conditions.source_text IS '원문; 생략하지 않은 해당 조건 원문';
+
+COMMENT ON COLUMN product_conditions.source_locator IS '원문 위치; 공시 필드 경로 또는 공식 문서 위치';
+
+COMMENT ON COLUMN product_conditions.schema_version IS '조건 명세 버전; condition-definition-v1';
+
+COMMENT ON COLUMN product_conditions.definition_json IS '구조화 조건; 원자 조건·결합·혜택·상한; 미지원은 빈 객체 허용';
+
+COMMENT ON COLUMN product_conditions.unresolved_reasons IS '미처리 사유; 미지원·모호함의 사유 코드 목록';
+
+COMMENT ON COLUMN product_conditions.created_at IS '생성 시각; 정제 결과 확정 시점';
+
+CREATE TABLE product_condition_reviews (
+    id BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
+    product_condition_id BIGINT NOT NULL,
+    product_version_id BIGINT NOT NULL,
+    reviewer_kind VARCHAR(12) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    reviewer_version TEXT NOT NULL,
+    interpretation_json JSONB DEFAULT '{}'::jsonb NOT NULL,
+    check_report JSONB DEFAULT '{}'::jsonb NOT NULL,
+    resolved_rule_version TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    completed_at TIMESTAMPTZ,
+    CONSTRAINT pk_product_condition_reviews PRIMARY KEY (id),
+    CONSTRAINT uq_product_condition_reviews_1 UNIQUE (id, product_condition_id, product_version_id),
+    CONSTRAINT ck_product_condition_reviews_1 CHECK (reviewer_kind IN ('AI', 'RULE', 'HUMAN')),
+    CONSTRAINT ck_product_condition_reviews_2 CHECK (status IN ('PENDING', 'PASSED', 'FAILED', 'NEEDS_REVIEW', 'RULE_UPDATED')),
+    CONSTRAINT ck_product_condition_reviews_3 CHECK (jsonb_typeof(interpretation_json) = 'object'),
+    CONSTRAINT ck_product_condition_reviews_4 CHECK (jsonb_typeof(check_report) = 'object'),
+    CONSTRAINT ck_product_condition_reviews_5 CHECK (status = 'PENDING' OR completed_at IS NOT NULL),
+    CONSTRAINT ck_product_condition_reviews_6 CHECK (status <> 'RULE_UPDATED' OR resolved_rule_version IS NOT NULL)
+);
+
+COMMENT ON TABLE product_condition_reviews IS 'AI 보완·자동 검사·사람 후속 검토·규칙 반영을 공개 조건에 연결';
+
+COMMENT ON COLUMN product_condition_reviews.id IS '검토 ID; 검토마다 새 행';
+
+COMMENT ON COLUMN product_condition_reviews.product_condition_id IS '조건 ID; 개인 상담이 아닌 공통 상품 조건';
+
+COMMENT ON COLUMN product_condition_reviews.product_version_id IS '상품 버전; 조건 소속 검증';
+
+COMMENT ON COLUMN product_condition_reviews.reviewer_kind IS '검토 주체; AI / RULE / HUMAN';
+
+COMMENT ON COLUMN product_condition_reviews.status IS '처리 상태; PENDING / PASSED / FAILED / NEEDS_REVIEW / RULE_UPDATED';
+
+COMMENT ON COLUMN product_condition_reviews.reviewer_version IS '검토 버전; 모델·자동 검사·사람 검토 절차 버전';
+
+COMMENT ON COLUMN product_condition_reviews.interpretation_json IS '해석 내용; 공개 가능한 해석·필요 정보·근거; 내부 추론 제외';
+
+COMMENT ON COLUMN product_condition_reviews.check_report IS '검사 결과; 검사 항목·근거·공개 판단 이유';
+
+COMMENT ON COLUMN product_condition_reviews.resolved_rule_version IS '반영 규칙 버전; RULE_UPDATED일 때 필수';
+
+COMMENT ON COLUMN product_condition_reviews.created_at IS '생성 시각; 검토 대기 또는 실행';
+
+COMMENT ON COLUMN product_condition_reviews.completed_at IS '완료 시각; PENDING 외 필수';
+
+CREATE TABLE recommendation_condition_evaluations (
+    id BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
+    recommendation_id BIGINT NOT NULL,
+    item_id BIGINT NOT NULL,
+    product_version_id BIGINT NOT NULL,
+    product_condition_id BIGINT NOT NULL,
+    review_id BIGINT,
+    result VARCHAR(20) NOT NULL,
+    benefit_status VARCHAR(20) NOT NULL,
+    evaluator_kind VARCHAR(12) NOT NULL,
+    evaluator_version TEXT NOT NULL,
+    reason_code TEXT NOT NULL,
+    evaluation_snapshot JSONB NOT NULL,
+    display_text TEXT NOT NULL,
+    evaluated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_recommendation_condition_evaluations PRIMARY KEY (id),
+    CONSTRAINT uq_recommendation_condition_evaluations_1 UNIQUE (item_id, product_condition_id),
+    CONSTRAINT uq_recommendation_condition_evaluations_2 UNIQUE (id, item_id),
+    CONSTRAINT ck_recommendation_condition_evaluations_1 CHECK (result IN ('MET', 'NOT_MET', 'UNKNOWN', 'FUTURE', 'UNINTERPRETABLE')),
+    CONSTRAINT ck_recommendation_condition_evaluations_2 CHECK (benefit_status IN ('APPLIED', 'EXCLUDED', 'POTENTIAL', 'NOT_APPLICABLE')),
+    CONSTRAINT ck_recommendation_condition_evaluations_3 CHECK (evaluator_kind IN ('RULE', 'AI_ASSISTED')),
+    CONSTRAINT ck_recommendation_condition_evaluations_4 CHECK (jsonb_typeof(evaluation_snapshot) = 'object'),
+    CONSTRAINT ck_recommendation_condition_evaluations_5 CHECK (benefit_status <> 'APPLIED' OR result = 'MET'),
+    CONSTRAINT ck_recommendation_condition_evaluations_6 CHECK (evaluator_kind <> 'AI_ASSISTED' OR review_id IS NOT NULL)
+);
+
+COMMENT ON TABLE recommendation_condition_evaluations IS '조건별 조회·검토용 개인 판정; 당시 근거와 안내 보존';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.id IS '판정 ID; API 조건별 참조';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.recommendation_id IS '추천 실행; 회원 삭제 대상';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.item_id IS '추천 후보; 같은 추천·상품 버전';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.product_version_id IS '상품 버전; 조건과 후보 소속 일치';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.product_condition_id IS '상품 조건; 당시 사용한 불변 조건';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.review_id IS '사용 검토; 미지원 조건 보완에 사용한 검토';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.result IS '개인 충족 상태; MET / NOT_MET / UNKNOWN / FUTURE / UNINTERPRETABLE';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.benefit_status IS '혜택 처리; APPLIED / EXCLUDED / POTENTIAL / NOT_APPLICABLE';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.evaluator_kind IS '판정 주체; RULE / AI_ASSISTED';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.evaluator_version IS '판정 버전; 실행한 규칙·정책 버전';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.reason_code IS '사유 코드; MISSING_INPUT / USER_DECLINED 등 조건 계약 참조';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.evaluation_snapshot IS '당시 판단 근거; 사용자 값·조건 역할·시점·근거 및 당시 공개 검사 결과';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.display_text IS '표시 문구; 고객에게 보여준 당시 문구';
+
+COMMENT ON COLUMN recommendation_condition_evaluations.evaluated_at IS '판정 시각; 새 추천은 새 판정';
 
 ALTER TABLE collection_runs ADD CONSTRAINT fk_collection_runs_1 FOREIGN KEY (scope_id) REFERENCES collection_scopes (id) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
@@ -1641,5 +1816,31 @@ ALTER TABLE claim_evidence ADD CONSTRAINT fk_claim_evidence_2 FOREIGN KEY (evide
 CREATE INDEX ix_claim_evidence_fk1 ON claim_evidence (claim_id, recommendation_id, item_id);
 
 CREATE INDEX ix_claim_evidence_fk2 ON claim_evidence (evidence_id, recommendation_id, item_id);
+
+ALTER TABLE product_conditions ADD CONSTRAINT fk_product_conditions_1 FOREIGN KEY (product_version_id, normalization_id) REFERENCES product_normalizations (product_version_id, normalization_id) ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+CREATE INDEX ix_product_conditions_1 ON product_conditions (support_status, created_at);
+
+CREATE INDEX ix_product_conditions_fk1 ON product_conditions (product_version_id, normalization_id);
+
+ALTER TABLE product_condition_reviews ADD CONSTRAINT fk_product_condition_reviews_1 FOREIGN KEY (product_condition_id, product_version_id) REFERENCES product_conditions (id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+CREATE INDEX ix_product_condition_reviews_1 ON product_condition_reviews (status, created_at);
+
+CREATE INDEX ix_product_condition_reviews_2 ON product_condition_reviews (product_condition_id, created_at DESC);
+
+CREATE INDEX ix_product_condition_reviews_fk1 ON product_condition_reviews (product_condition_id, product_version_id);
+
+ALTER TABLE recommendation_condition_evaluations ADD CONSTRAINT fk_recommendation_condition_evaluations_1 FOREIGN KEY (item_id, recommendation_id, product_version_id) REFERENCES recommendation_items (id, recommendation_id, product_version_id) ON DELETE CASCADE ON UPDATE NO ACTION;
+
+ALTER TABLE recommendation_condition_evaluations ADD CONSTRAINT fk_recommendation_condition_evaluations_2 FOREIGN KEY (product_condition_id, product_version_id) REFERENCES product_conditions (id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+ALTER TABLE recommendation_condition_evaluations ADD CONSTRAINT fk_recommendation_condition_evaluations_3 FOREIGN KEY (review_id, product_condition_id, product_version_id) REFERENCES product_condition_reviews (id, product_condition_id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+CREATE INDEX ix_recommendation_condition_evaluations_fk1 ON recommendation_condition_evaluations (item_id, recommendation_id, product_version_id);
+
+CREATE INDEX ix_recommendation_condition_evaluations_fk2 ON recommendation_condition_evaluations (product_condition_id, product_version_id);
+
+CREATE INDEX ix_recommendation_condition_evaluations_fk3 ON recommendation_condition_evaluations (review_id, product_condition_id, product_version_id);
 
 COMMIT;

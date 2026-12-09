@@ -2,7 +2,7 @@
 <rect width="100%" height="100%" fill="#151A23"/>
 <g font-family="Malgun Gothic, sans-serif">
 <text x="65" y="75" font-size="40" font-weight="bold" fill="#E5EAF2">AI 금융상품 추천 서비스 | ERD 관계 개요</text>
-<text x="67" y="132" font-size="23" font-weight="normal" fill="#A8B6CB">37개 테이블 · 주요 흐름 1:N · 모든 FK와 복합 제약은 상세 설계서·DDL 참조</text>
+<text x="67" y="132" font-size="23" font-weight="normal" fill="#A8B6CB">40개 테이블 · 주요 흐름 1:N · 모든 FK와 복합 제약은 상세 설계서·DDL 참조</text>
 <rect x="65" y="240" width="650" height="320" fill="#202B3D" stroke="#61728A"/>
 <text x="83" y="280" font-size="27" font-weight="bold" fill="#99C2FF">수집 실행과 페이지</text>
 <text x="85" y="333" font-size="23" font-weight="normal" fill="#E5EAF2">collection_scopes</text>
@@ -46,12 +46,15 @@
 <text x="880" y="1060" font-size="23" font-weight="normal" fill="#E5EAF2">retrieval_evidence</text>
 <text x="880" y="1099" font-size="23" font-weight="normal" fill="#E5EAF2">recommendation_claims</text>
 <text x="880" y="1138" font-size="23" font-weight="normal" fill="#E5EAF2">claim_evidence</text>
+<text x="880" y="1177" font-size="23" font-weight="normal" fill="#E5EAF2">recommendation_condition_evaluations</text>
 <rect x="1655" y="850" width="630" height="400" fill="#202B3D" stroke="#61728A"/>
 <text x="1673" y="890" font-size="27" font-weight="bold" fill="#99C2FF">AI 정제와 RAG 근거</text>
 <text x="1675" y="943" font-size="23" font-weight="normal" fill="#E5EAF2">normalization_results</text>
 <text x="1675" y="982" font-size="23" font-weight="normal" fill="#E5EAF2">product_normalizations</text>
 <text x="1675" y="1021" font-size="23" font-weight="normal" fill="#E5EAF2">rag_documents</text>
 <text x="1675" y="1060" font-size="23" font-weight="normal" fill="#E5EAF2">rag_chunks</text>
+<text x="1675" y="1099" font-size="23" font-weight="normal" fill="#E5EAF2">product_conditions</text>
+<text x="1675" y="1138" font-size="23" font-weight="normal" fill="#E5EAF2">product_condition_reviews</text>
 <line x1="715" y1="365" x2="860" y2="365" stroke="#65BBAE" stroke-width="2"/>
 <line x1="860" y1="365" x2="848" y2="357" stroke="#65BBAE" stroke-width="2"/>
 <line x1="860" y1="365" x2="848" y2="373" stroke="#65BBAE" stroke-width="2"/>

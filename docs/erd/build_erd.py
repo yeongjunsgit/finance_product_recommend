@@ -46,7 +46,7 @@ def object_check(column):
 
 # Imported after helpers are defined; each file calls table/fk with explicit data.
 namespace = globals()
-for filename in ['schema_public.py', 'schema_ai.py', 'schema_private.py']:
+for filename in ['schema_public.py', 'schema_ai.py', 'schema_private.py', 'schema_conditions.py']:
     exec(compile((ROOT / filename).read_text(encoding='utf-8'), filename, 'exec'), namespace)
 
 for t in TABLES:

@@ -13,7 +13,7 @@ expected_columns=sum(len(t['columns']) for t in schema)
 expected_fk=sum(len(t['foreign_keys']) for t in schema)
 report=json.loads((root/'validation-results.json').read_text(encoding='utf-8'))
 assert report['status']=='PASS',report
-assert report['table_count']==expected_tables==37
+assert report['table_count']==expected_tables==40
 assert report['schema_sha256']==hashlib.sha256((root/'schema.sql').read_bytes()).hexdigest()
 ns={'s':'http://www.w3.org/2000/svg'}
 graph=ET.parse(root/'07-full-relations.svg')
@@ -21,7 +21,7 @@ nodes=graph.findall('.//s:g[@class="node"]',ns)
 edges=graph.findall('.//s:g[@class="edge"]',ns)
 assert len(nodes)==expected_tables,(len(nodes),expected_tables)
 assert len(edges)==expected_fk,(len(edges),expected_fk)
-assert expected_columns==340
+assert expected_columns==382
 missing=[]
 for doc in [root/'README.md',root/'ERD_설계서.md',root/'OAuth_로그인_설계.md']:
     text=doc.read_text(encoding='utf-8')

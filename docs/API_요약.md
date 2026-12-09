@@ -2,6 +2,8 @@
 
 작성일: 2026-12-01. [상세 설계](API_기초_설계.md)의 외부 HTTP API 24개를 정리한 **검토용 Markdown**이다. 실제 구현·OpenAPI 명세가 아니며 초안 정책을 새로 확정하지 않는다.
 
+2026-12-07 갱신: [조건 판정 저장 계약](조건_판정_저장_계약.md)에 따라 H02 당시 판정·금리·질문을 저장해 복원하고 P03 공개 정보와 분리한다.
+
 ## 읽는 방법과 공통 규칙
 
 - 모든 URL은 `/api/v1` 기준이다. `{...}`는 경로 변수다. 아래 요청값의 `?`는 선택이고 나머지는 필수다. GET 조회 조건은 URL query이며 JSON 본문이 아니다.
@@ -334,7 +336,8 @@ HTTP/1.1 204 No Content
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "pending_question": null,
     "latest_recommendation_id": "101",
@@ -348,7 +351,7 @@ HTTP/1.1 204 No Content
 역할: 자연어 요청·질문 답변·과거 추천 재표시 처리.  
 시스템 행동·저장 연결: 1-1~1-10, 과거 조회이면 2-1~2-5 / 메시지·조건·질문·추천 그래프.
 
-요청값: `text`, `base_condition_id`, `client_message_key`, `answer_to_question_id?`, `selected_choice_value?`, `displayed_recommendation_id?`, `displayed_item_id?`.
+요청값: `text`, `base_condition_id`, `client_message_key`, `answer_to_question_id?`, `selected_choice_value?`, `displayed_recommendation_id?`, `displayed_item_id?`, `answer_to_prompt?`(recommendation_id/item_id/prompt_key).
 
 요청 JSON 예시:
 
@@ -385,7 +388,8 @@ HTTP/1.1 204 No Content
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -476,7 +480,8 @@ URL query 예시: `?limit=20`
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -596,7 +601,8 @@ URL query 예시: `?consultation_id=50&order=desc&limit=20`
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "input_snapshot": {
       "id": "301",
@@ -612,7 +618,8 @@ URL query 예시: `?consultation_id=50&order=desc&limit=20`
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "sources": [
       {
@@ -659,9 +666,54 @@ URL query 예시: `?consultation_id=50&order=desc&limit=20`
         },
         "reason_text": "희망 납입액과 기간을 기준으로 비교한 예시입니다.",
         "unconfirmed_conditions": [
-          "급여이체 우대조건 충족 여부"
+          {
+            "evaluation_id": "501",
+            "product_condition_id": "71",
+            "reason_code": "FUTURE_ACTION",
+            "text": "가입 후 급여이체 실적을 충족하면 연 0.3%p 우대가 가능합니다."
+          }
         ],
-        "evidence_url": "/api/v1/recommendations/101/items/200/evidence"
+        "evidence_url": "/api/v1/recommendations/101/items/200/evidence",
+        "candidate_group": "NEEDS_CONFIRMATION",
+        "condition_evaluations": [
+          {
+            "id": "501",
+            "product_condition_id": "71",
+            "review_id": null,
+            "result": "FUTURE",
+            "benefit_status": "POTENTIAL",
+            "evaluator_kind": "RULE",
+            "reason_code": "FUTURE_ACTION",
+            "display_text": "가입 후 급여이체 실적을 충족하면 연 0.3%p 우대가 가능합니다."
+          }
+        ],
+        "rate_breakdown": {
+          "base_rate_percent": "3.0",
+          "applied_benefits": [],
+          "applied_bonus_percentage_points": "0.0",
+          "current_rate_percent": "3.0",
+          "potential_benefits": [
+            {
+              "evaluation_id": "501",
+              "delta_percentage_points": "0.3",
+              "text": "급여이체 실적 우대"
+            }
+          ],
+          "potential_total_rate_percent": "3.3",
+          "limitations": [
+            "미래 실적은 아직 충족되지 않았습니다."
+          ]
+        },
+        "follow_up_prompts": [
+          {
+            "prompt_key": "salary-offer",
+            "evaluation_ids": [
+              "501"
+            ],
+            "kind": "OFFER_EXCLUSION",
+            "text": "이 상품의 급여이체 조건이 부담되시면 해당 우대를 제외하고 비교할까요?"
+          }
+        ]
       }
     ],
     "candidate_count": 1,
@@ -768,7 +820,8 @@ URL query 예시: `?consultation_id=50&order=desc&limit=20`
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -869,7 +922,7 @@ URL query 예시: `?product_type=SAVING&term_months=12&limit=20`
 
 요청 JSON 본문: 없음. 경로·query·인증 헤더만 사용한다.
 
-반환 계약: 200: 식별·현재 상태·마지막 확인 버전·유형별 조건·옵션·출처 시점·미확인 사항; 없는 ID 404.
+반환 계약: 200: 식별·현재 상태·마지막 확인 버전·유형별 조건·옵션·출처 시점·conditions/information_gaps; 개인별 판정 제외; 없는 ID 404.
 
 200 OK 응답 JSON 예시:
 
@@ -898,9 +951,17 @@ URL query 예시: `?product_type=SAVING&term_months=12&limit=20`
     ],
     "disclosure_month": "202611",
     "collected_at": "2026-12-01T10:00:00+09:00",
-    "unconfirmed_conditions": [
-      "급여이체 우대조건 충족 여부"
-    ]
+    "conditions": [
+      {
+        "id": "71",
+        "condition_role": "BENEFIT",
+        "timing": "AFTER_JOIN",
+        "support_status": "SUPPORTED",
+        "source_text": "가입 후 급여이체 실적 충족 시 연 0.3%p 우대",
+        "source_locator": "finlife:spcl_cnd"
+      }
+    ],
+    "information_gaps": []
   }
 }
 ```
@@ -1079,7 +1140,8 @@ C03·C05·H04는 같은 TurnResult 형태다. RECOMMENDATION은 위 예시처럼
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -1113,7 +1175,8 @@ C03·C05·H04는 같은 TurnResult 형태다. RECOMMENDATION은 위 예시처럼
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -1149,7 +1212,8 @@ C03·C05·H04는 같은 TurnResult 형태다. RECOMMENDATION은 위 예시처럼
       "sort_key": null,
       "extra_conditions": {},
       "bank_rules": [],
-      "confirmed_at": "2026-12-01T10:00:00+09:00"
+      "confirmed_at": "2026-12-01T10:00:00+09:00",
+      "benefit_preferences": []
     },
     "condition_changes": [],
     "question": null,
@@ -1178,4 +1242,45 @@ C03·C05·H04는 같은 TurnResult 형태다. RECOMMENDATION은 위 예시처럼
 }
 ```
 
-세션·동기 응답·동일 상담 재추천은 아직 가정이다. 상품군별 조건, 중첩 응답 스키마, 메시지와 표시 추천 연결, 요청 결과 복구 저장소는 구현 전에 정해야 한다. 204 탈퇴는 외부 제공자 계정·백업까지 즉시 삭제한다는 뜻이 아니다. 내부 I01~I10 계약에는 외부 URL을 추가하지 않았다.
+세션·동기 응답·동일 상담 재추천은 아직 가정이다. 상품군별 조건과 새 조건 계약 외의 중첩 응답 세부, 메시지와 표시 추천 연결, 요청 결과 복구 저장소는 구현 전에 정해야 한다. 204 탈퇴는 외부 제공자 계정·백업까지 즉시 삭제한다는 뜻이 아니다. 내부 I01~I10 계약에는 외부 URL을 추가하지 않았다.
+
+## 조건 안내에 답변하고 우대만 제외하는 예
+
+아래는 H02 후보와 함께 받은 안내에 답하는 C03 요청이다. 사용자 선택을 새 조건 버전에 반영하고 새 추천을 저장한다. 과거 추천 101은 바꾸지 않는다. 새로운 Idempotency-Key는 client_message_key와 동일하게 전송한다.
+
+```json
+{
+  "text": "이 상품의 급여이체 우대는 빼고 비교해주세요.",
+  "base_condition_id": "301",
+  "client_message_key": "123e4567-e89b-42d3-a456-426614174001",
+  "answer_to_prompt": {
+    "recommendation_id": "101",
+    "item_id": "200",
+    "prompt_key": "salary-offer"
+  }
+}
+```
+
+C05의 명시적 변경은 기존 patch에 다음 benefit_changes를 추가할 수 있다. source_message_id는 서버가 연결한다. 범위가 모호한 자연어 요청은 기존 QUESTION 흐름으로 확인하며 조건을 먼저 바꾸지 않는다.
+
+```json
+{
+  "base_condition_id": "301",
+  "patch": {
+    "set": {},
+    "unset": [],
+    "bank_changes": [],
+    "benefit_changes": [
+      {
+        "operation": "UPSERT",
+        "preference_id": "exclude-salary-71",
+        "scope": "PRODUCT_CONDITION",
+        "target": {"product_condition_id": "71", "product_id": "20", "product_version_id": "7"},
+        "action": "EXCLUDE_BENEFIT"
+      }
+    ]
+  }
+}
+```
+
+반환은 기존 TurnResult의 새 current_condition·recommendation_id다. 새 H02에서는 해당 우대를 EXCLUDED/USER_DECLINED로 남기고, 다른 우대가 없다면 현재 금리와 추가 가능 총금리는 모두 3.0%가 된다. 조건 거절 자체를 NOT_MET라는 객관적 자격 판정으로 바꾸지 않는다. 다른 우대·필수조건은 그대로 유지한다.

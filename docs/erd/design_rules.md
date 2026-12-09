@@ -40,7 +40,7 @@ CASCADE는 항상 **부모 삭제 → 자식 삭제**다. 추천 후보가 공�
 | RAG 구간·후보의 같은 버전 | 원문이 실제로 설명의 주장을 지지하는지, 누락·과장 |
 | 부분적인 상태·시각·JSON 종류 CHECK | JSON의 전체 스키마·금리의 NaN/단위·원문 적용 시점·공식 URL 검토 |
 
-JSON의 예: `condition_versions.extra_conditions`는 급여이체 의향(`UNKNOWN/ALLOW/DENY`), 상환 선호, CB·점수 등 상품군별 추가 조건을 버전 있는 스키마로 검사한다. 월 납입액·목돈·대출액·기간은 공통 컬럼이 원본이며 JSON에 중복 키로 저장하지 않는다. 은행 선호는 `condition_bank_rules`의 FK 행을 사용한다. `normalization_results.output_json`은 분류·세부 조건·AND/OR·상한·원문 근거·미확인 상태를 포함하되 실행 가능한 SQL이나 임의 코드로 평가하지 않는다.
+JSON의 예: `condition_versions.extra_conditions`는 상환 선호, CB·점수 등 상품군별 추가 조건을 버전 있는 스키마로 검사한다. 우대 제외 선택은 `benefit_preferences`가 원본이며 급여이체 거절 등을 별도 중복 키로 저장하지 않는다. 월 납입액·목돈·대출액·기간은 공통 컬럼이 원본이며 JSON에 중복 키로 저장하지 않는다. 은행 선호는 `condition_bank_rules`의 FK 행을 사용한다. `normalization_results.output_json`은 분류·세부 조건·AND/OR·상한·원문 근거·미확인 상태를 포함하되 실행 가능한 SQL이나 임의 코드로 평가하지 않는다.
 
 ## 서비스 동작과 연결하는 트랜잭션
 
@@ -62,3 +62,8 @@ PK·UNIQUE는 PostgreSQL에서 유일 인덱스를 제공하므로 같은 목적
 생성 파일과 DDL은 같은 메타데이터를 사용한다. 구조·FK·제약조건 동작 검사 결과는 [validation-results.json](validation-results.json)에 기록한다. 테스트 엔진과 버전, 실행한 검사·미실행 항목은 해당 파일을 기준으로 보고하며 운영 PostgreSQL 19에 배포한 것으로 취급하지 않는다.
 
 실제 API 실응답의 상품·옵션 식별키, 사업자 옵션 차원, 연금 상품 매핑·단위, 타입별 상세의 완전성, JSON 스키마, 비회원 범위, 재추천의 상담 연결 정책, 원문 보존 기간과 DB 채택은 구현 전에 확정한다. 개인정보·금융상품 처리의 법적 적합성을 DDL이 보장하지 않는다.
+
+
+## 조건 판정·표시 보존 추가 (2026-12-07)
+
+[저장 계약](../조건_판정_저장_계약.md)을 따른다. 공통 상품 조건/검토와 개인 판정을 분리하고, H02의 금리·미확인 조건·질문은 당시 표시 스냅샷으로 읽는다. 완료 후 불변성·JSON 내부 참조·금리 계산은 애플리케이션 책임이다. 단일 후보의 normalization_id는 기존 대표 정제 참조이며 조건별로 사용한 정제 실행은 product_conditions.normalization_id가 원본이다. 같은 상품 버전 내 다른 정제 실행의 조건을 조합할 때의 호환성 검사는 서버 책임이다.

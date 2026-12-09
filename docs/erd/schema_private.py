@@ -70,11 +70,12 @@ UQ|조건 버전 번호|version_no|INTEGER||상담별 증가; 현재 포인터�
 ?|자금 필요일|needed_on|DATE||사용자가 확인한 목표일
 ?|정렬 기준|sort_key|VARCHAR(40)||상품군별 허용 기준은 서버 스키마로 검증
 |추가 조건|extra_conditions|JSONB|'{}'::jsonb|우대 의향·상환 방식·CB/점수 등; 위 공통 컬럼과 중복 금지
+|우대 제외 선택|benefit_preferences|JSONB|'[]'::jsonb|범위가 확인된 condition-preference-v1 선택; 과거 버전 유지
 |변경 내용|change_json|JSONB|'{}'::jsonb|추가·변경·해제와 이전 값
 FK?|근거 메시지|source_message_id|BIGINT||같은 상담 메시지; 첫 기본 상태는 NULL
 |반영 경로|application_method|VARCHAR(24)||EXPLICIT_REQUEST / CONFIRMED / INITIAL
 |확정 시각|confirmed_at|TIMESTAMPTZ|CURRENT_TIMESTAMP|반영 시각; 사용자 검증이 필요한 모호함은 별도 처리
-''',unique=['consultation_id, version_no','id, consultation_id'],checks=['version_no > 0',object_check('extra_conditions'),object_check('change_json'),statuses('application_method','EXPLICIT_REQUEST','CONFIRMED','INITIAL'),'monthly_amount_won IS NULL OR monthly_amount_won > 0','lump_sum_won IS NULL OR lump_sum_won > 0','loan_amount_won IS NULL OR loan_amount_won > 0','term_months IS NULL OR term_months > 0'],notes=['상품군별 필수 값·교차 제약과 extra_conditions의 타입/허용 키는 버전이 있는 서버 스키마로 검사한다. 공통 컬럼과 JSON에 같은 금액·기간을 이중 저장하지 않는다. JSON 안 참조값의 FK는 DB가 자동 보장하지 않는다.'])
+''',unique=['consultation_id, version_no','id, consultation_id'],checks=["jsonb_typeof(benefit_preferences) = 'array'",'version_no > 0',object_check('extra_conditions'),object_check('change_json'),statuses('application_method','EXPLICIT_REQUEST','CONFIRMED','INITIAL'),'monthly_amount_won IS NULL OR monthly_amount_won > 0','lump_sum_won IS NULL OR lump_sum_won > 0','loan_amount_won IS NULL OR loan_amount_won > 0','term_months IS NULL OR term_months > 0'],notes=['상품군별 필수 값·교차 제약과 extra_conditions의 타입/허용 키는 버전이 있는 서버 스키마로 검사한다. 공통 컬럼과 JSON에 같은 금액·기간을 이중 저장하지 않는다. JSON 안 참조값의 FK는 DB가 자동 보장하지 않는다.'])
 fk(t,'consultation_id','consultations',delete='CASCADE')
 fk(t,'source_message_id,consultation_id','consultation_messages','id,consultation_id',delete='NO ACTION',deferred=True)
 t=table('condition_bank_rules','조건별 은행 선호','consultation','은행 제외·선호·필수 조건을 금융회사 FK로 연결', '''
@@ -160,8 +161,11 @@ UQ|순위|rank_no|INTEGER||추천 실행 안에서 유일
 |계산 결과|calculation_json|JSONB||예상 이자·상환 시나리오; 없는 값을 생성하지 않음
 |계산 가정|assumptions_json|JSONB||원금·기간·금리 출처·세금·누락 비용 등
 |서버 비교 근거|rule_evidence_json|JSONB||실제로 성립한 근거·비교 범위
+|후보 그룹|candidate_group|VARCHAR(24)||CURRENT_MATCH / NEEDS_CONFIRMATION
+|표시 명세 버전|presentation_version|TEXT||recommendation-presentation-v1
+|당시 표시 결과|presentation_snapshot|JSONB||금리 구성·미확인 안내·선택 질문; 과거 조회의 기준
 ?|최종 추천 이유|reason_text|TEXT||표시한 설명; 참조 근거는 별도 표
-''',unique=['recommendation_id, rank_no','recommendation_id, option_id','id, recommendation_id, product_version_id','id, recommendation_id'],checks=['rank_no > 0',object_check('product_snapshot'),object_check('calculation_json'),object_check('assumptions_json'),object_check('rule_evidence_json')])
+''',unique=['recommendation_id, rank_no','recommendation_id, option_id','id, recommendation_id, product_version_id','id, recommendation_id'],checks=['rank_no > 0',object_check('product_snapshot'),object_check('calculation_json'),object_check('assumptions_json'),object_check('rule_evidence_json'),statuses('candidate_group','CURRENT_MATCH','NEEDS_CONFIRMATION'),object_check('presentation_snapshot'),"presentation_snapshot ?& ARRAY['rate_breakdown','unconfirmed_conditions','follow_up_prompts']","jsonb_typeof(presentation_snapshot->'rate_breakdown') = 'object'","jsonb_typeof(presentation_snapshot->'unconfirmed_conditions') = 'array'","jsonb_typeof(presentation_snapshot->'follow_up_prompts') = 'array'"])
 fk(t,'recommendation_id','recommendations',delete='CASCADE')
 fk(t,'recommendation_id,collection_run_id','recommendation_sources','recommendation_id,run_id',delete='NO ACTION',deferred=True)
 fk(t,'collection_run_id,product_id,product_version_id','collection_observations','run_id,product_id,product_version_id')

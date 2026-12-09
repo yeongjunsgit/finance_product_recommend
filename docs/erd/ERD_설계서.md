@@ -1,6 +1,8 @@
 # AI 금융상품 추천 서비스 ERD·컬럼 정의서
 
-작성·공식 문서 확인일: **2026-11-26 (한국 시간)**
+최종 설계 갱신: **2026-12-07 (한국 시간)**. 기존 공식 문서 확인일: 2026-11-26; 조건 저장 계약 근거 확인일: 2026-12-04.
+
+[조건 판정·금리 표시·과거 복원 계약](../조건_판정_저장_계약.md)에 신규 테이블과 API 저장 경로를 정의했다.
 
 이 문서는 [행동별 데이터 정의](../서비스_행동별_데이터_출처_처리결과.md)를 테이블·컬럼·관계·제약조건으로 옮긴 설계안이다. 첨부 예시의 **키 / 한글명 / 컬럼 / 자료형 / NULL / 기본값 / 설명** 형식으로 작성했다. 기존 [추천 설계 초안](../../study/tmp/적금_추천_설계_초안.md)에서 수집 범위·실행·페이지, 확정 조건 버전·질문, RAG 문서·실행별 인용을 구체화했다. 기존 초안을 자동으로 교체하거나 운영 DB에 적용한 것은 아니다.
 
@@ -16,7 +18,7 @@
 
 [확대·편집용 관계 개요 SVG](00-overview.svg)
 
-**실제 테이블 연결선:** [전체 37개 테이블·59개 FK 관계도 SVG](07-full-relations.svg). 그림이 크므로 영역별 관계도부터 읽어도 된다. 선의 방향은 부모 → 자식이고, 초록은 CASCADE, 회색은 RESTRICT, 주황 점선은 지연 NO ACTION이다. `1 / 0..1 / 0..N`은 FK와 유일성으로 표현 가능한 관계의 최대 범위이며 부모에 자식이 반드시 있어야 함을 보장하지 않는다.
+**실제 테이블 연결선:** [전체 40개 테이블·64개 FK 관계도 SVG](07-full-relations.svg). 그림이 크므로 영역별 관계도부터 읽어도 된다. 선의 방향은 부모 → 자식이고, 초록은 CASCADE, 회색은 RESTRICT, 주황 점선은 지연 NO ACTION이다. `1 / 0..1 / 0..N`은 FK와 유일성으로 표현 가능한 관계의 최대 범위이며 부모에 자식이 반드시 있어야 함을 보장하지 않는다.
 
 | 산출물 | 용도 |
 |---|---|
@@ -89,12 +91,15 @@
 | 추천 실행·후보·설명 근거 | `retrieval_evidence` | 실행별 검색 근거 | 모델에 실제 전달한 근거 구절과 검색 순서 보존 |
 | 추천 실행·후보·설명 근거 | `recommendation_claims` | 추천 설명의 주장 | 설명 문장별 근거·수치·검사 결과를 구분 |
 | 추천 실행·후보·설명 근거 | `claim_evidence` | 주장과 원문 근거 연결 | 주장별 여러 근거와 같은 추천·후보 소속 강제 |
+| AI 정제와 RAG 근거 | `product_conditions` | 정제된 상품 조건 | 상품 버전·정제 실행별 불변 조건; 미지원 조건도 원문으로 보존 |
+| AI 정제와 RAG 근거 | `product_condition_reviews` | 미지원 상품 조건 검토 이력 | AI 보완·자동 검사·사람 후속 검토·규칙 반영을 공개 조건에 연결 |
+| 추천 실행·후보·설명 근거 | `recommendation_condition_evaluations` | 추천 당시 조건별 판정 | 조건별 조회·검토용 개인 판정; 당시 근거와 안내 보존 |
 
 ## 수집 실행과 페이지
 
-![확대·편집용 표 SVG](01-collection.svg)
+![수집 실행과 페이지](./01-collection.png)
 
-![실제 FK 연결선 관계도](01-collection.relations.svg)
+[확대·편집용 표 SVG](./01-collection.svg) · [실제 FK 연결선 관계도](./01-collection.relations.svg)
 
 
 ### collection_scopes — 수집 범위
@@ -193,9 +198,9 @@
 
 ## 상품·버전·등재 상태
 
-![확대·편집용 표 SVG](02-catalog.svg)
+![상품·버전·등재 상태](./02-catalog.png)
 
- ![실제 FK 연결선 관계도](02-catalog.relations.svg)
+[확대·편집용 표 SVG](./02-catalog.svg) · [실제 FK 연결선 관계도](./02-catalog.relations.svg)
 
 
 ### institutions — 금융회사
@@ -375,9 +380,9 @@
 
 ## 상품군별 조건과 금리
 
-![상품군별 조건과 금리](03-terms.png)
+![상품군별 조건과 금리](./03-terms.png)
 
-[확대·편집용 표 SVG](03-terms.svg) · [실제 FK 연결선 관계도](03-terms.relations.svg)
+[확대·편집용 표 SVG](./03-terms.svg) · [실제 FK 연결선 관계도](./03-terms.relations.svg)
 
 
 ### savings_product_terms — 예·적금 기본 조건
@@ -555,9 +560,9 @@
 
 ## AI 정제와 RAG 근거
 
-![AI 정제와 RAG 근거](04-ai-rag.png)
+![AI 정제와 RAG 근거](./04-ai-rag.png)
 
-[확대·편집용 표 SVG](04-ai-rag.svg) · [실제 FK 연결선 관계도](04-ai-rag.relations.svg)
+[확대·편집용 표 SVG](./04-ai-rag.svg) · [실제 FK 연결선 관계도](./04-ai-rag.relations.svg)
 
 
 ### normalization_results — AI 문장 정제 실행
@@ -685,11 +690,81 @@
 - 벡터 차원·확장은 아직 도입하지 않는다. 원문 구간/외부 인덱스 일치와 검색 완료 여부는 수집 파이프라인에서 확인한다.
 - FK 자식 컬럼에 필요한 조회 인덱스는 DDL에 함께 생성한다. PK·UNIQUE가 이미 제공하는 인덱스와 실제 실행 계획은 구현 시 조정한다.
 
+### product_conditions — 정제된 상품 조건
+
+상품 버전·정제 실행별 불변 조건; 미지원 조건도 원문으로 보존
+
+| 키 | 한글명 | 컬럼 | 자료형 | NULL | 기본값 | 설명 |
+|---|---|---|---|---|---|---|
+| PK | 조건 ID | `id` | `BIGINT` | NOT NULL | `IDENTITY` | 조건 판정과 검토의 참조 대상 |
+| FK | 상품 버전 | `product_version_id` | `BIGINT` | NOT NULL | `없음` | 원문 소속 |
+| FK | 정제 실행 | `normalization_id` | `BIGINT` | NOT NULL | `없음` | 해석·모델·정책 버전 추적 |
+| UQ | 조건 키 | `condition_key` | `TEXT` | NOT NULL | `없음` | 해당 상품 버전·정제 결과 안에서 유일 |
+| — | 조건 역할 | `condition_role` | `VARCHAR(20)` | NOT NULL | `없음` | ELIGIBILITY / MAINTENANCE / BENEFIT / UNRESOLVED |
+| — | 조건 시점 | `timing` | `VARCHAR(20)` | NOT NULL | `없음` | CURRENT / BEFORE_JOIN / AFTER_JOIN / MIXED / EXTERNAL / UNKNOWN |
+| — | 서버 지원 | `support_status` | `VARCHAR(16)` | NOT NULL | `없음` | SUPPORTED / UNSUPPORTED / AMBIGUOUS |
+| — | 원문 | `source_text` | `TEXT` | NOT NULL | `없음` | 생략하지 않은 해당 조건 원문 |
+| — | 원문 위치 | `source_locator` | `TEXT` | NOT NULL | `없음` | 공시 필드 경로 또는 공식 문서 위치 |
+| — | 조건 명세 버전 | `schema_version` | `TEXT` | NOT NULL | `없음` | condition-definition-v1 |
+| — | 구조화 조건 | `definition_json` | `JSONB` | NOT NULL | `없음` | 원자 조건·결합·혜택·상한; 미지원은 빈 객체 허용 |
+| — | 미처리 사유 | `unresolved_reasons` | `JSONB` | NOT NULL | `'[]'::jsonb` | 미지원·모호함의 사유 코드 목록 |
+| — | 생성 시각 | `created_at` | `TIMESTAMPTZ` | NOT NULL | `CURRENT_TIMESTAMP` | 정제 결과 확정 시점 |
+
+**테이블 제약·인덱스**
+
+- `UNIQUE (product_version_id, normalization_id, condition_key)`
+- `UNIQUE (id, product_version_id)`
+- `CHECK (condition_role IN ('ELIGIBILITY', 'MAINTENANCE', 'BENEFIT', 'UNRESOLVED'))`
+- `CHECK (timing IN ('CURRENT', 'BEFORE_JOIN', 'AFTER_JOIN', 'MIXED', 'EXTERNAL', 'UNKNOWN'))`
+- `CHECK (support_status IN ('SUPPORTED', 'UNSUPPORTED', 'AMBIGUOUS'))`
+- `CHECK (jsonb_typeof(definition_json) = 'object')`
+- `CHECK (jsonb_typeof(unresolved_reasons) = 'array')`
+- `CHECK (length(btrim(source_text)) > 0)`
+- `CHECK (support_status = 'SUPPORTED' OR jsonb_array_length(unresolved_reasons) > 0)`
+- `FK (product_version_id, normalization_id) → product_normalizations (product_version_id, normalization_id) ON DELETE RESTRICT ON UPDATE NO ACTION`
+- 조회/중복 제한 인덱스: `(support_status, created_at)`
+- 공개 상품 정보만 저장하며 개인 상담 정보를 넣지 않는다.
+- 사용된 조건의 의미·원문은 덮어쓰지 않는다. 규칙 개선 시 새 정제 실행과 조건 행을 만들고 과거 참조를 유지한다. 서버 지원 여부는 개인의 충족 여부가 아니다.
+- FK 자식 컬럼에 필요한 조회 인덱스는 DDL에 함께 생성한다. PK·UNIQUE가 이미 제공하는 인덱스와 실제 실행 계획은 구현 시 조정한다.
+
+### product_condition_reviews — 미지원 상품 조건 검토 이력
+
+AI 보완·자동 검사·사람 후속 검토·규칙 반영을 공개 조건에 연결
+
+| 키 | 한글명 | 컬럼 | 자료형 | NULL | 기본값 | 설명 |
+|---|---|---|---|---|---|---|
+| PK | 검토 ID | `id` | `BIGINT` | NOT NULL | `IDENTITY` | 검토마다 새 행 |
+| FK | 조건 ID | `product_condition_id` | `BIGINT` | NOT NULL | `없음` | 개인 상담이 아닌 공통 상품 조건 |
+| FK | 상품 버전 | `product_version_id` | `BIGINT` | NOT NULL | `없음` | 조건 소속 검증 |
+| — | 검토 주체 | `reviewer_kind` | `VARCHAR(12)` | NOT NULL | `없음` | AI / RULE / HUMAN |
+| — | 처리 상태 | `status` | `VARCHAR(20)` | NOT NULL | `없음` | PENDING / PASSED / FAILED / NEEDS_REVIEW / RULE_UPDATED |
+| — | 검토 버전 | `reviewer_version` | `TEXT` | NOT NULL | `없음` | 모델·자동 검사·사람 검토 절차 버전 |
+| — | 해석 내용 | `interpretation_json` | `JSONB` | NOT NULL | `'{}'::jsonb` | 공개 가능한 해석·필요 정보·근거; 내부 추론 제외 |
+| — | 검사 결과 | `check_report` | `JSONB` | NOT NULL | `'{}'::jsonb` | 검사 항목·근거·공개 판단 이유 |
+| — | 반영 규칙 버전 | `resolved_rule_version` | `TEXT` | 허용 | `없음` | RULE_UPDATED일 때 필수 |
+| — | 생성 시각 | `created_at` | `TIMESTAMPTZ` | NOT NULL | `CURRENT_TIMESTAMP` | 검토 대기 또는 실행 |
+| — | 완료 시각 | `completed_at` | `TIMESTAMPTZ` | 허용 | `없음` | PENDING 외 필수 |
+
+**테이블 제약·인덱스**
+
+- `UNIQUE (id, product_condition_id, product_version_id)`
+- `CHECK (reviewer_kind IN ('AI', 'RULE', 'HUMAN'))`
+- `CHECK (status IN ('PENDING', 'PASSED', 'FAILED', 'NEEDS_REVIEW', 'RULE_UPDATED'))`
+- `CHECK (jsonb_typeof(interpretation_json) = 'object')`
+- `CHECK (jsonb_typeof(check_report) = 'object')`
+- `CHECK (status = 'PENDING' OR completed_at IS NOT NULL)`
+- `CHECK (status <> 'RULE_UPDATED' OR resolved_rule_version IS NOT NULL)`
+- `FK (product_condition_id, product_version_id) → product_conditions (id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION`
+- 조회/중복 제한 인덱스: `(status, created_at)`
+- 조회/중복 제한 인덱스: `(product_condition_id, created_at DESC)`
+- 완료된 검토는 새 행으로 후속 기록한다. 특정 검토의 PASSED가 자동 공개나 가입 가능을 뜻하지 않는다. 공개 정책·근거 검사를 함께 만족해야 한다. 알림 채널·재시도·검토 주기는 미선정이다.
+- FK 자식 컬럼에 필요한 조회 인덱스는 DDL에 함께 생성한다. PK·UNIQUE가 이미 제공하는 인덱스와 실제 실행 계획은 구현 시 조정한다.
+
 ## 회원·OAuth·상담·조건·질문
 
-![회원·OAuth·상담·조건·질문](05-consultation.png)
+![회원·OAuth·상담·조건·질문](./05-consultation.png)
 
-[확대·편집용 표 SVG](05-consultation.svg) · [실제 FK 연결선 관계도](05-consultation.relations.svg)
+[확대·편집용 표 SVG](./05-consultation.svg) · [실제 FK 연결선 관계도](./05-consultation.relations.svg)
 
 
 ### users — 회원
@@ -841,6 +916,7 @@
 | — | 자금 필요일 | `needed_on` | `DATE` | 허용 | `없음` | 사용자가 확인한 목표일 |
 | — | 정렬 기준 | `sort_key` | `VARCHAR(40)` | 허용 | `없음` | 상품군별 허용 기준은 서버 스키마로 검증 |
 | — | 추가 조건 | `extra_conditions` | `JSONB` | NOT NULL | `'{}'::jsonb` | 우대 의향·상환 방식·CB/점수 등; 위 공통 컬럼과 중복 금지 |
+| — | 우대 제외 선택 | `benefit_preferences` | `JSONB` | NOT NULL | `'[]'::jsonb` | 범위가 확인된 condition-preference-v1 선택; 과거 버전 유지 |
 | — | 변경 내용 | `change_json` | `JSONB` | NOT NULL | `'{}'::jsonb` | 추가·변경·해제와 이전 값 |
 | FK | 근거 메시지 | `source_message_id` | `BIGINT` | 허용 | `없음` | 같은 상담 메시지; 첫 기본 상태는 NULL |
 | — | 반영 경로 | `application_method` | `VARCHAR(24)` | NOT NULL | `없음` | EXPLICIT_REQUEST / CONFIRMED / INITIAL |
@@ -850,6 +926,7 @@
 
 - `UNIQUE (consultation_id, version_no)`
 - `UNIQUE (id, consultation_id)`
+- `CHECK (jsonb_typeof(benefit_preferences) = 'array')`
 - `CHECK (version_no > 0)`
 - `CHECK (jsonb_typeof(extra_conditions) = 'object')`
 - `CHECK (jsonb_typeof(change_json) = 'object')`
@@ -949,9 +1026,9 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 
 ## 추천 실행·후보·설명 근거
 
-![추천 실행·후보·설명 근거](06-recommendation.png)
+![추천 실행·후보·설명 근거](./06-recommendation.png)
 
-[확대·편집용 표 SVG](06-recommendation.svg) · [실제 FK 연결선 관계도](06-recommendation.relations.svg)
+[확대·편집용 표 SVG](./06-recommendation.svg) · [실제 FK 연결선 관계도](./06-recommendation.relations.svg)
 
 
 ### recommendations — 추천 실행
@@ -1037,6 +1114,9 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 | — | 계산 결과 | `calculation_json` | `JSONB` | NOT NULL | `없음` | 예상 이자·상환 시나리오; 없는 값을 생성하지 않음 |
 | — | 계산 가정 | `assumptions_json` | `JSONB` | NOT NULL | `없음` | 원금·기간·금리 출처·세금·누락 비용 등 |
 | — | 서버 비교 근거 | `rule_evidence_json` | `JSONB` | NOT NULL | `없음` | 실제로 성립한 근거·비교 범위 |
+| — | 후보 그룹 | `candidate_group` | `VARCHAR(24)` | NOT NULL | `없음` | CURRENT_MATCH / NEEDS_CONFIRMATION |
+| — | 표시 명세 버전 | `presentation_version` | `TEXT` | NOT NULL | `없음` | recommendation-presentation-v1 |
+| — | 당시 표시 결과 | `presentation_snapshot` | `JSONB` | NOT NULL | `없음` | 금리 구성·미확인 안내·선택 질문; 과거 조회의 기준 |
 | — | 최종 추천 이유 | `reason_text` | `TEXT` | 허용 | `없음` | 표시한 설명; 참조 근거는 별도 표 |
 
 **테이블 제약·인덱스**
@@ -1050,6 +1130,12 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 - `CHECK (jsonb_typeof(calculation_json) = 'object')`
 - `CHECK (jsonb_typeof(assumptions_json) = 'object')`
 - `CHECK (jsonb_typeof(rule_evidence_json) = 'object')`
+- `CHECK (candidate_group IN ('CURRENT_MATCH', 'NEEDS_CONFIRMATION'))`
+- `CHECK (jsonb_typeof(presentation_snapshot) = 'object')`
+- `CHECK (presentation_snapshot ?& ARRAY['rate_breakdown','unconfirmed_conditions','follow_up_prompts'])`
+- `CHECK (jsonb_typeof(presentation_snapshot->'rate_breakdown') = 'object')`
+- `CHECK (jsonb_typeof(presentation_snapshot->'unconfirmed_conditions') = 'array')`
+- `CHECK (jsonb_typeof(presentation_snapshot->'follow_up_prompts') = 'array')`
 - `FK (recommendation_id) → recommendations (id) ON DELETE CASCADE ON UPDATE NO ACTION`
 - `FK (recommendation_id, collection_run_id) → recommendation_sources (recommendation_id, run_id) ON DELETE NO ACTION ON UPDATE NO ACTION`; `DEFERRABLE INITIALLY DEFERRED`
 - `FK (collection_run_id, product_id, product_version_id) → collection_observations (run_id, product_id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION`
@@ -1134,6 +1220,43 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 - 두 복합 FK가 다른 사용자·실행·상품의 근거를 붙이는 것을 방지한다. 의미적 지지 여부는 별도이며 문서 주장이 자동 공개되기 전 근거 연결 정책을 검사한다.
 - FK 자식 컬럼에 필요한 조회 인덱스는 DDL에 함께 생성한다. PK·UNIQUE가 이미 제공하는 인덱스와 실제 실행 계획은 구현 시 조정한다.
 
+### recommendation_condition_evaluations — 추천 당시 조건별 판정
+
+조건별 조회·검토용 개인 판정; 당시 근거와 안내 보존
+
+| 키 | 한글명 | 컬럼 | 자료형 | NULL | 기본값 | 설명 |
+|---|---|---|---|---|---|---|
+| PK | 판정 ID | `id` | `BIGINT` | NOT NULL | `IDENTITY` | API 조건별 참조 |
+| FK | 추천 실행 | `recommendation_id` | `BIGINT` | NOT NULL | `없음` | 회원 삭제 대상 |
+| FK | 추천 후보 | `item_id` | `BIGINT` | NOT NULL | `없음` | 같은 추천·상품 버전 |
+| FK | 상품 버전 | `product_version_id` | `BIGINT` | NOT NULL | `없음` | 조건과 후보 소속 일치 |
+| FK | 상품 조건 | `product_condition_id` | `BIGINT` | NOT NULL | `없음` | 당시 사용한 불변 조건 |
+| FK | 사용 검토 | `review_id` | `BIGINT` | 허용 | `없음` | 미지원 조건 보완에 사용한 검토 |
+| — | 개인 충족 상태 | `result` | `VARCHAR(20)` | NOT NULL | `없음` | MET / NOT_MET / UNKNOWN / FUTURE / UNINTERPRETABLE |
+| — | 혜택 처리 | `benefit_status` | `VARCHAR(20)` | NOT NULL | `없음` | APPLIED / EXCLUDED / POTENTIAL / NOT_APPLICABLE |
+| — | 판정 주체 | `evaluator_kind` | `VARCHAR(12)` | NOT NULL | `없음` | RULE / AI_ASSISTED |
+| — | 판정 버전 | `evaluator_version` | `TEXT` | NOT NULL | `없음` | 실행한 규칙·정책 버전 |
+| — | 사유 코드 | `reason_code` | `TEXT` | NOT NULL | `없음` | MISSING_INPUT / USER_DECLINED 등 조건 계약 참조 |
+| — | 당시 판단 근거 | `evaluation_snapshot` | `JSONB` | NOT NULL | `없음` | 사용자 값·조건 역할·시점·근거 및 당시 공개 검사 결과 |
+| — | 표시 문구 | `display_text` | `TEXT` | NOT NULL | `없음` | 고객에게 보여준 당시 문구 |
+| — | 판정 시각 | `evaluated_at` | `TIMESTAMPTZ` | NOT NULL | `CURRENT_TIMESTAMP` | 새 추천은 새 판정 |
+
+**테이블 제약·인덱스**
+
+- `UNIQUE (item_id, product_condition_id)`
+- `UNIQUE (id, item_id)`
+- `CHECK (result IN ('MET', 'NOT_MET', 'UNKNOWN', 'FUTURE', 'UNINTERPRETABLE'))`
+- `CHECK (benefit_status IN ('APPLIED', 'EXCLUDED', 'POTENTIAL', 'NOT_APPLICABLE'))`
+- `CHECK (evaluator_kind IN ('RULE', 'AI_ASSISTED'))`
+- `CHECK (jsonb_typeof(evaluation_snapshot) = 'object')`
+- `CHECK (benefit_status <> 'APPLIED' OR result = 'MET')`
+- `CHECK (evaluator_kind <> 'AI_ASSISTED' OR review_id IS NOT NULL)`
+- `FK (item_id, recommendation_id, product_version_id) → recommendation_items (id, recommendation_id, product_version_id) ON DELETE CASCADE ON UPDATE NO ACTION`
+- `FK (product_condition_id, product_version_id) → product_conditions (id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION`
+- `FK (review_id, product_condition_id, product_version_id) → product_condition_reviews (id, product_condition_id, product_version_id) ON DELETE RESTRICT ON UPDATE NO ACTION`
+- 사용자 거절은 EXCLUDED와 USER_DECLINED로 남기며 객관적 미충족으로 바꾸지 않는다. FUTURE는 실행 의향과 달성 실적을 구분한다. 과거 판정과 표시 결과는 재계산·AI 재생성하지 않는다.
+- FK 자식 컬럼에 필요한 조회 인덱스는 DDL에 함께 생성한다. PK·UNIQUE가 이미 제공하는 인덱스와 실제 실행 계획은 구현 시 조정한다.
+
 ## 전체 외래키와 삭제 정책
 
 | 자식 테이블 | 자식 컬럼 | 부모와 참조 컬럼 | 부모 삭제 시 | 지연 검사 |
@@ -1197,6 +1320,11 @@ AI의 조건 변경 제안; 현재 조건을 덮어쓰지 않음
 | `recommendation_claims` | `item_id, recommendation_id` | `recommendation_items (id, recommendation_id)` | CASCADE | 즉시 |
 | `claim_evidence` | `claim_id, recommendation_id, item_id` | `recommendation_claims (id, recommendation_id, item_id)` | CASCADE | 즉시 |
 | `claim_evidence` | `evidence_id, recommendation_id, item_id` | `retrieval_evidence (id, recommendation_id, item_id)` | CASCADE | 즉시 |
+| `product_conditions` | `product_version_id, normalization_id` | `product_normalizations (product_version_id, normalization_id)` | RESTRICT | 즉시 |
+| `product_condition_reviews` | `product_condition_id, product_version_id` | `product_conditions (id, product_version_id)` | RESTRICT | 즉시 |
+| `recommendation_condition_evaluations` | `item_id, recommendation_id, product_version_id` | `recommendation_items (id, recommendation_id, product_version_id)` | CASCADE | 즉시 |
+| `recommendation_condition_evaluations` | `product_condition_id, product_version_id` | `product_conditions (id, product_version_id)` | RESTRICT | 즉시 |
+| `recommendation_condition_evaluations` | `review_id, product_condition_id, product_version_id` | `product_condition_reviews (id, product_condition_id, product_version_id)` | RESTRICT | 즉시 |
 
 ## 삭제·갱신·보존 정책
 
@@ -1240,7 +1368,7 @@ CASCADE는 항상 **부모 삭제 → 자식 삭제**다. 추천 후보가 공�
 | RAG 구간·후보의 같은 버전 | 원문이 실제로 설명의 주장을 지지하는지, 누락·과장 |
 | 부분적인 상태·시각·JSON 종류 CHECK | JSON의 전체 스키마·금리의 NaN/단위·원문 적용 시점·공식 URL 검토 |
 
-JSON의 예: `condition_versions.extra_conditions`는 급여이체 의향(`UNKNOWN/ALLOW/DENY`), 상환 선호, CB·점수 등 상품군별 추가 조건을 버전 있는 스키마로 검사한다. 월 납입액·목돈·대출액·기간은 공통 컬럼이 원본이며 JSON에 중복 키로 저장하지 않는다. 은행 선호는 `condition_bank_rules`의 FK 행을 사용한다. `normalization_results.output_json`은 분류·세부 조건·AND/OR·상한·원문 근거·미확인 상태를 포함하되 실행 가능한 SQL이나 임의 코드로 평가하지 않는다.
+JSON의 예: `condition_versions.extra_conditions`는 상환 선호, CB·점수 등 상품군별 추가 조건을 버전 있는 스키마로 검사한다. 우대 제외 선택은 `benefit_preferences`가 원본이며 급여이체 거절 등을 별도 중복 키로 저장하지 않는다. 월 납입액·목돈·대출액·기간은 공통 컬럼이 원본이며 JSON에 중복 키로 저장하지 않는다. 은행 선호는 `condition_bank_rules`의 FK 행을 사용한다. `normalization_results.output_json`은 분류·세부 조건·AND/OR·상한·원문 근거·미확인 상태를 포함하되 실행 가능한 SQL이나 임의 코드로 평가하지 않는다.
 
 ## 서비스 동작과 연결하는 트랜잭션
 
@@ -1262,4 +1390,9 @@ PK·UNIQUE는 PostgreSQL에서 유일 인덱스를 제공하므로 같은 목적
 생성 파일과 DDL은 같은 메타데이터를 사용한다. 구조·FK·제약조건 동작 검사 결과는 [validation-results.json](validation-results.json)에 기록한다. 테스트 엔진과 버전, 실행한 검사·미실행 항목은 해당 파일을 기준으로 보고하며 운영 PostgreSQL 19에 배포한 것으로 취급하지 않는다.
 
 실제 API 실응답의 상품·옵션 식별키, 사업자 옵션 차원, 연금 상품 매핑·단위, 타입별 상세의 완전성, JSON 스키마, 비회원 범위, 재추천의 상담 연결 정책, 원문 보존 기간과 DB 채택은 구현 전에 확정한다. 개인정보·금융상품 처리의 법적 적합성을 DDL이 보장하지 않는다.
+
+
+## 조건 판정·표시 보존 추가 (2026-12-07)
+
+[저장 계약](../조건_판정_저장_계약.md)을 따른다. 공통 상품 조건/검토와 개인 판정을 분리하고, H02의 금리·미확인 조건·질문은 당시 표시 스냅샷으로 읽는다. 완료 후 불변성·JSON 내부 참조·금리 계산은 애플리케이션 책임이다. 단일 후보의 normalization_id는 기존 대표 정제 참조이며 조건별로 사용한 정제 실행은 product_conditions.normalization_id가 원본이다. 같은 상품 버전 내 다른 정제 실행의 조건을 조합할 때의 호환성 검사는 서버 책임이다.
 

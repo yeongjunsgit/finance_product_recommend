@@ -1,7 +1,9 @@
 # 시스템 흐름에 따른 API 기초 설계
 
 작성일: 2026-12-01 (한국 시간)  
-상태: 검토용 초안. 엔드포인트·필드·정책은 제안이며 구현하거나 ERD를 변경하지 않았다.
+갱신일: 2026-12-07. 조건 판정·저장 보완은 [조건 판정 저장 계약](조건_판정_저장_계약.md)을 함께 따른다.
+
+상태: 미구현 API 설계. 기존 초안 정책과 남은 결정은 유지하며, 사용자 승인된 조건 판정·표시 보존 요구는 2026-12-07 API·ERD·참조 DDL에 반영했다. 상세 범위는 조건 판정 저장 계약을 따른다.
 
 ## 1. 목적과 기준 문서
 
@@ -9,7 +11,7 @@
 
 - [AI 기반 금융 서비스 기획 문서](AI%20기반%20금융%20서비스%20기획%20문서.md): 사용자 여정과 시스템 행동의 원본.
 - [행동별 데이터·출처·처리 결과](서비스_행동별_데이터_출처_처리결과.md): 아래 `0-*`, `1-*`, `2-*` 행동 번호의 기준. 원본의 ‘설명 검증’ 표현은 이 문서의 보완 내용을 따른다.
-- [최신 ERD](erd/README.md), [스키마](erd/schema.sql): 37개 테이블의 관계와 상태 코드.
+- [최신 ERD](erd/README.md), [스키마](erd/schema.sql): 40개 테이블의 관계와 상태 코드.
 - [OAuth 로그인 설계](erd/OAuth_로그인_설계.md): 소셜 로그인 전용 가정.
 - [인수인계](../handoff/Agent.md): 현재 범위와 미결정 사항.
 
@@ -143,11 +145,13 @@ A08은 회원 잠금 등으로 동시 해제를 통제한다. A09는 진행 중 
 
 ### 공통 데이터 구조
 
-`Condition`은 `id, version_no, schema_version, product_type, goal_text, monthly_amount_won, lump_sum_won, loan_amount_won, term_months, needed_on, sort_key, extra_conditions, bank_rules, confirmed_at`을 반환한다. `bank_rules`는 `[{institution_id, rule_type}]`, rule_type은 EXCLUDE/PREFER/REQUIRE다. 처음에는 condition 자체가 `null`일 수 있다.
+`Condition`은 `id, version_no, schema_version, product_type, goal_text, monthly_amount_won, lump_sum_won, loan_amount_won, term_months, needed_on, sort_key, extra_conditions, benefit_preferences, bank_rules, confirmed_at`을 반환한다. `bank_rules`는 `[{institution_id, rule_type}]`, rule_type은 EXCLUDE/PREFER/REQUIRE다. 처음에는 condition 자체가 `null`일 수 있다.
 
-`extra_conditions`는 자유 JSON이 아니다. 상품군별 스키마로 허용할 필드·타입을 검증한다. 예: 적금의 급여이체 의향은 UNKNOWN/ALLOW/DENY 제안, 대출은 상환 방식·CB/점수·월 상환예산 등을 별도로 정의한다. 이 상세 스키마와 각 상품군의 추천 최소 입력은 미확정이다. 적금 예시는 월 납입액·기간을 시작점으로 사용하며 모든 대출에 이 조건을 그대로 적용하지 않는다.
+`extra_conditions`는 자유 JSON이 아니다. 상품군별 스키마로 허용할 필드·타입을 검증한다. 우대 제외 선택은 별도 benefit_preferences로 관리하며 중복 저장하지 않는다. 예: 대출은 상환 방식·CB/점수·월 상환예산 등을 별도로 정의한다. 이 상세 스키마와 각 상품군의 추천 최소 입력은 미확정이다. 적금 예시는 월 납입액·기간을 시작점으로 사용하며 모든 대출에 이 조건을 그대로 적용하지 않는다.
 
-`ConditionPatch` 제안:
+`ConditionPatch`는 기존 set/unset/bank_changes에 선택 benefit_changes(UPSERT/REMOVE)를 추가한다. 범위·대상·입출력 스키마는 [저장 계약 2절](조건_판정_저장_계약.md)을 따른다. 모호한 범위는 질문 후 적용한다.
+
+기존 연산 예시:
 
 ```json
 {
@@ -165,7 +169,7 @@ set은 지정 필드만 바꾸고 미지정 값은 유지한다. unset은 허용
 |---|---|---|---|---|
 | C01 `POST /consultations` | 목적별 새 상담 생성 | `title?`, `product_type?` | 201: `consultation_id, title, product_type, status: ACTIVE, current_condition: null, created_at`; Location 헤더 | 1-1 준비 / consultations |
 | C02 `GET /consultations/{consultation_id}` | 상담 진입·새로고침 시 현재 상태 복원 | 경로 ID | 200: 상담 기본정보, `current_condition`, `pending_question`, `latest_recommendation_id`, `active_request_id?` | 1-2, 1-10 / consultations, 조건·질문·추천 |
-| C03 `POST /consultations/{consultation_id}/messages` | 자연어 요청·질문 답변·과거 추천 재표시 처리 | `text`, `base_condition_id`, `client_message_key`, `answer_to_question_id?`, `selected_choice_value?`, `displayed_recommendation_id?`, `displayed_item_id?` | 200: 아래 TurnResult; 실패는 3절 오류 | 1-1~1-10, 과거 조회이면 2-1~2-5 / 메시지·조건·질문·추천 그래프 |
+| C03 `POST /consultations/{consultation_id}/messages` | 자연어 요청·질문 답변·과거 추천 재표시 처리 | `text`, `base_condition_id`, `client_message_key`, `answer_to_question_id?`, `selected_choice_value?`, `displayed_recommendation_id?`, `displayed_item_id?`, `answer_to_prompt?` | 200: 아래 TurnResult; 실패는 3절 오류 | 1-1~1-10, 과거 조회이면 2-1~2-5 / 메시지·조건·질문·추천 그래프 |
 | C04 `GET /consultations/{consultation_id}/messages` | 이전 대화 페이지 조회 | `cursor?`, `limit?` | 200 목록: `id, sequence_no, speaker, content, message_type, created_at, question_id?, recommendation_id?, item_id?` | 1-2, 1-10 / consultation_messages 및 결과 연결 |
 | C05 `POST /consultations/{consultation_id}/condition-changes` | 화면의 명시적 조건 편집을 적용하고 재추천 | `base_condition_id`, `patch: ConditionPatch` | 200: TurnResult; 필수값 부족이면 QUESTION, 검색 가능하면 추천 | 1-5~1-10 / condition_versions, condition_bank_rules, 추천 그래프 |
 | C06 `GET /consultations` | 본인의 진행 중·이전 상담 목록 표시 | `status?: ACTIVE/CLOSED`, `cursor?`, `limit?` | 200 목록: `id, title, product_type, status, updated_at`; 최근 수정순, 동률 ID순 | 1-2, 2-1 진입 / consultations |
@@ -185,6 +189,8 @@ C03/C05는 상담당 한 요청만 조건을 변경하게 한다. 기존 질문�
 | NO_MATCH | recommendation_id, notice; H02에 0건 이유·제안 | 정상 검색 0건 기록. 조건 자동 완화 없음 |
 | HISTORY | recommendation_id, history_item_ids | 기존 추천만 표시. 조건·추천 실행 추가 없음 |
 | NOTICE | notice: 작업할 수 없는 요청 등의 설명 | 금융 조건을 임의 변경하지 않음 |
+
+추천과 함께 표시할 선택 질문은 H02의 follow_up_prompts에 저장하고 후보와 동시에 표시한다. QUESTION은 모호한 변경을 확인하는 대기 질문이며 현재 조건·기존 표시 후보를 유지한다. C03 answer_to_prompt는 저장된 안내 참조이고 answer_to_question_id와 동시 사용하지 않는다.
 
 각 유형에서 사용하지 않는 단일 필드는 null, 목록은 []다. 실패는 오류 응답이며 성공 TurnResult에 섞지 않는다. 동기 응답이므로 정상 완료 결과에 RUNNING을 반환하지 않는다. 응답 전 연결이 끊겼다면 같은 키로 재요청하여 기존 논리 결과를 복구한다. 추천 조회 API는 실행 중인 기존 작업을 조회할 때 RUNNING을 반환할 수 있다.
 
@@ -239,7 +245,7 @@ H04는 원본 소유권과 현재 상담 상태를 확인하고 원본 입력에
 | `error_code` | FAILED의 안전한 오류 코드; 그 외 null |
 | `current_availability[]` | 별도로 조회한 현재 상태와 확인 시각. 과거 items를 덮어쓰지 않음 |
 
-Item: `id, product_id, product_version_id, option_id, rank_no, product_snapshot, calculation_results, calculation_assumptions, reason_text, unconfirmed_conditions, evidence_url`.
+Item: `id, product_id, product_version_id, option_id, rank_no, product_snapshot, calculation_results, calculation_assumptions, reason_text, candidate_group, condition_evaluations, rate_breakdown, unconfirmed_conditions, follow_up_prompts, evidence_url`.
 
 - product_snapshot은 당시 이름·금리·기간 등 표시 필드이며 원천 API 전체를 반복 복사하지 않는다.
 - calculation_results는 `{schema_version, metrics:[{key,value,unit}], unavailable_reasons:[]}` 제안이다. 금액 value는 문자열, 계산 불가는 null이며 이유를 제공한다. 예상 이자와 월 상환액을 같은 지표로 혼합하지 않는다.
@@ -255,7 +261,7 @@ Item: `id, product_id, product_version_id, option_id, rank_no, product_snapshot,
 |---|---|---|---|---|
 | P01 `GET /institutions` | 은행 필터·선호 입력용 목록 | `q?`, `cursor?`, `limit?` | 200 목록: `id, name, source_key` | CATALOG, 1-5B 지원 / institutions |
 | P02 `GET /products` | 승인된 현재 상품 목록 탐색 | `product_type` 필수; `institution_id?`, `term_months?`, `sort?`, `cursor?`, `limit?` | 200 목록: `id, product_version_id, name, institution, option_summaries, disclosure_info, collected_at` | CATALOG / 상품·옵션·범위별 상태 |
-| P03 `GET /products/{product_id}` | 현재 상품 상세 | 경로 ID | 200: 식별·현재 상태·마지막 확인 버전·유형별 조건·옵션·출처 시점·미확인 사항; 없는 ID 404 | CATALOG / products, versions, 유형별 상세 |
+| P03 `GET /products/{product_id}` | 현재 상품 상세 | 경로 ID | 200: 식별·현재 상태·마지막 확인 버전·유형별 조건·옵션·출처 시점·공개 conditions/information_gaps; 개인별 unconfirmed_conditions 제외; 없는 ID 404 | CATALOG / products, versions, 유형별 상세 |
 | P04 `POST /product-comparisons` | 선택 옵션을 같은 가정으로 비교 | `option_ids` 2~5개, `product_type`, `assumptions`(금액·기간·상환 방식 등 유형별 필수) | 200: `items[{option_id,product_version_id,metrics,assumptions,limitations}], comparison_scope, calculated_at`; 결과 미영구저장 | CATALOG, 1-6 계산 로직 재사용 / 옵션·금리·상세 |
 | P05 `GET /products/{product_id}/channels` | 검증된 공식 가입·상담 경로 안내 | 경로 ID | 200: `product_id, channels[{id,type,label,url,instructions,verified_at}], checked_at` | CATALOG, 원본 정상 흐름 5 / product_channels |
 
@@ -274,10 +280,10 @@ P05는 검증된 경로만 반환한다. URL 없는 영업점 안내는 url=null
 | I01 `collect_scope` | 스케줄러→수집 모듈. 한 범위의 전체 수집 | `scope_id`, `trigger_id`, `parser_version` | `run_id, status, expected_pages, expected_records, page_results` | 0-1 / scopes, runs, pages |
 | I02 `fetch_and_validate_page` | 수집 모듈→FINLIFE 어댑터. 페이지 호출·원문 보존·검사 | `run_id, scope_id, page_no, attempt_no`; 비밀 설정 참조 | `page_id, status, http_status, api_error_code, response_page_no, max_page_no, record_count`; 원문은 내부 저장 | 0-1~0-3 / pages |
 | I03 `prepare_catalog_changes` | 수집→정규화/비교 모듈. 범위 전체 비교 | `run_id`, 유효한 전체 페이지, 이전 승인 상태, 변환 규칙 버전 | 신규·재사용 버전·미등재 후보, observations, 품질 검사 결과 | 0-4~0-5 / products, versions, options, observations |
-| I04 `normalize_and_check_terms` | 서버→AI 정제 어댑터→검사 코드/선택적 검토 | 공개 원문·은행/상품군 맥락, input_hash, policy/schema/model 버전 | `normalization_id, output_json, structure_status, semantic_status, validation_report`; 승인 시 버전 연결 | 0-6~0-7 / normalization_results, product_normalizations |
+| I04 `normalize_and_check_terms` | 서버→AI 정제 어댑터→검사 코드/선택적 검토 | 공개 원문·은행/상품군 맥락, input_hash, policy/schema/model 버전 | `normalization_id, output_json, structure_status, semantic_status, validation_report`; 상품 조건·미지원 사유·사용 검토를 저장하고 공개 정책 적용 | 0-6~0-7 / normalization_results, product_normalizations, product_conditions, product_condition_reviews |
 | I05 `publish_collection` | 수집→공개 모듈. 검사된 실행만 공개 | `run_id`, 검사 결과·정제 공개 정책 | `publication_status, published_at`, 상태 변경 건수 또는 보류 사유 | 0-8 / runs, scope_product_states |
 | I06 `interpret_message` | 서버→AI API. 의도·조건 변경 제안 | 메시지, 현재 조건 버전, 최근 맥락, 대기 질문, 허용 도구·스키마 | `intent: CHANGE_CONDITIONS/ANSWER_QUESTION/SHOW_HISTORY/OTHER`, patch 또는 질문 제안·이력 조회 인자 | 1-3~1-5 / proposals, questions에 서버 검증 후 저장 |
-| I07 `select_candidates` | 서버→추천 계산 모듈. 후보 조회·계산·정렬 | 확정 condition_id, 사용할 승인 수집본, 알고리즘 버전 | recommendation_id, 후보·순위·계산·가정·규칙 근거 또는 NO_MATCH | 1-6~1-7A / recommendations, sources, items |
+| I07 `select_candidates` | 서버→추천 계산 모듈. 후보 조회·계산·정렬 | 확정 condition_id와 우대 선호, 사용할 승인 수집본·상품 조건·검토, 알고리즘 버전 | recommendation_id, 후보 그룹·조건별 판정·금리 구성·질문·계산 근거 또는 NO_MATCH; I09 확정 시 표시 스냅샷 저장 | 1-6~1-7A / recommendations, sources, items, recommendation_condition_evaluations |
 | I08 `retrieve_and_explain` | 서버→원문 검색→AI 설명 | 후보·옵션·상품 버전, 사용자 확정 조건, 계산 근거, 필요한 원문 | 실제 검색 근거, 주장 초안 `{item_id, claim_type, claim_text, evidence_ids, computed_fact_key}` | 1-7B / documents, chunks, retrieval_evidence, claims, claim_evidence |
 | I09 `check_and_finalize_explanation` | 서버→검사 코드/선택적 검토 모델. 최종 공개 결정 | 이번 실행·후보·주장·전달 근거·서버 사실·표시 정책 | 주장별 rule/model/human 상태·검토 내역, 최종 설명·완료 상태 또는 실패/정형 대체 | 1-8~1-9 / claims, recommendations, items |
 | I10 `lookup_history` | AI 도구 호출 제안→서버. 과거 추천 검색 | 서버가 묶은 회원·상담 범위, `selector: FIRST/LATEST/BY_ID/BY_CONDITION`, 안전한 조회 인자 | 소유한 추천 ID·후보 요약·선택 필요 여부 | 2-1~2-5, C03 HISTORY / 기존 추천 |
@@ -299,7 +305,7 @@ P05는 검증된 경로만 반환한다. URL 없는 영업점 안내는 url=null
 1. A01~A03으로 로그인한다.
 2. C01에 `{ "product_type": "SAVING", "title": "이사 비용 마련" }` → 상담 50, 조건 없음.
 3. C03에 text=`12개월 동안 매달 50만원을 넣을 적금을 찾아줘`, base_condition_id=null과 새 중복 방지 키를 보낸다.
-4. 서버가 I06 결과를 검사해 조건 301을 만들고 I07~I09를 실행한다. 필요한 조건이 더 있으면 QUESTION으로 먼저 응답한다.
+4. 서버가 I06 결과를 검사해 조건 301을 만들고 I07~I09를 실행한다. 추천 실행 자체의 필수 입력이나 변경 대상·범위가 불명확하면 QUESTION으로 먼저 확인한다. 상품별 추가 자격·우대 정보 부족은 후보와 follow_up_prompts를 함께 제공하며 일괄 대기 질문으로 차단하지 않는다.
 5. 성공 시 RECOMMENDATION, recommendation_id=101을 받는다. H02로 상품 카드·당시 계산·설명을 읽는다.
 
 ### 9.2 “급여이체 조건은 빼줘”와 질문 답변
@@ -349,7 +355,7 @@ H04 `/recommendations/101/reruns`에 `{ "base_condition_id": "303" }`을 보낸�
 |---|---|
 | 요청 처리·응답 복구 | 메시지 중복 키만 존재. 요청 상태·입력 해시·결과 참조·부분 처리 복구를 위한 지속 저장 구조가 필요 |
 | 메시지와 표시 추천 연결 | message_type은 있으나 명시적 추천/후보 FK가 없음. C04·‘처음 보여준 추천’ 복원을 위해 연결 구조와 표시 순서 정의 필요 |
-| 추천 응답 부가 데이터 | displayed_count는 items에서 계산 가능. no_match_reasons·alternatives·unconfirmed_conditions의 영구 구조와 JSON 스키마를 정해야 함. 재조회 때 AI로 재생성하지 않음 |
+| 추천 응답 부가 데이터 | displayed_count는 items에서 계산 가능. unconfirmed_conditions·금리 구성·안내 질문은 recommendation_items.presentation_snapshot과 조건별 판정 테이블에 연결했다(별도 저장 계약 참조). no_match_reasons·alternatives의 영구 구조는 여전히 별도 결정 대상이다. 재조회 때 AI로 재생성하지 않음 |
 | 서버 세션·인증 트랜잭션 | 기존 ERD 밖. 저장소·만료·CSRF·재인증·탈퇴 시 무효화 구현 결정 필요 |
 | 조건 스키마 | 6개 상품군별 필수 입력·허용 연산·JSON 필드·계산 불가 기준 확정 필요 |
 | 동기/비동기 | 호출 시간 측정 후 동기 한도 확정. 비동기로 전환하면 202·작업 조회 API와 지속 작업 상태를 추가 설계해야 함 |

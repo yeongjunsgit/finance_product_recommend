@@ -3227,6 +3227,15 @@
       },
       {
         "key": "",
+        "label": "우대 제외 선택",
+        "name": "benefit_preferences",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'[]'::jsonb",
+        "comment": "범위가 확인된 condition-preference-v1 선택; 과거 버전 유지"
+      },
+      {
+        "key": "",
         "label": "변경 내용",
         "name": "change_json",
         "type": "JSONB",
@@ -3267,6 +3276,7 @@
       "id, consultation_id"
     ],
     "checks": [
+      "jsonb_typeof(benefit_preferences) = 'array'",
       "version_no > 0",
       "jsonb_typeof(extra_conditions) = 'object'",
       "jsonb_typeof(change_json) = 'object'",
@@ -4131,6 +4141,33 @@
       },
       {
         "key": "",
+        "label": "후보 그룹",
+        "name": "candidate_group",
+        "type": "VARCHAR(24)",
+        "nullable": false,
+        "default": null,
+        "comment": "CURRENT_MATCH / NEEDS_CONFIRMATION"
+      },
+      {
+        "key": "",
+        "label": "표시 명세 버전",
+        "name": "presentation_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "recommendation-presentation-v1"
+      },
+      {
+        "key": "",
+        "label": "당시 표시 결과",
+        "name": "presentation_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "금리 구성·미확인 안내·선택 질문; 과거 조회의 기준"
+      },
+      {
+        "key": "",
         "label": "최종 추천 이유",
         "name": "reason_text",
         "type": "TEXT",
@@ -4150,7 +4187,13 @@
       "jsonb_typeof(product_snapshot) = 'object'",
       "jsonb_typeof(calculation_json) = 'object'",
       "jsonb_typeof(assumptions_json) = 'object'",
-      "jsonb_typeof(rule_evidence_json) = 'object'"
+      "jsonb_typeof(rule_evidence_json) = 'object'",
+      "candidate_group IN ('CURRENT_MATCH', 'NEEDS_CONFIRMATION')",
+      "jsonb_typeof(presentation_snapshot) = 'object'",
+      "presentation_snapshot ?& ARRAY['rate_breakdown','unconfirmed_conditions','follow_up_prompts']",
+      "jsonb_typeof(presentation_snapshot->'rate_breakdown') = 'object'",
+      "jsonb_typeof(presentation_snapshot->'unconfirmed_conditions') = 'array'",
+      "jsonb_typeof(presentation_snapshot->'follow_up_prompts') = 'array'"
     ],
     "indexes": [],
     "notes": [],
@@ -4569,6 +4612,501 @@
           "item_id"
         ],
         "delete": "CASCADE",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "product_conditions",
+    "label": "정제된 상품 조건",
+    "group": "ai",
+    "purpose": "상품 버전·정제 실행별 불변 조건; 미지원 조건도 원문으로 보존",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "조건 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "조건 판정과 검토의 참조 대상"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "원문 소속"
+      },
+      {
+        "key": "FK",
+        "label": "정제 실행",
+        "name": "normalization_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "해석·모델·정책 버전 추적"
+      },
+      {
+        "key": "UQ",
+        "label": "조건 키",
+        "name": "condition_key",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "해당 상품 버전·정제 결과 안에서 유일"
+      },
+      {
+        "key": "",
+        "label": "조건 역할",
+        "name": "condition_role",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "ELIGIBILITY / MAINTENANCE / BENEFIT / UNRESOLVED"
+      },
+      {
+        "key": "",
+        "label": "조건 시점",
+        "name": "timing",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "CURRENT / BEFORE_JOIN / AFTER_JOIN / MIXED / EXTERNAL / UNKNOWN"
+      },
+      {
+        "key": "",
+        "label": "서버 지원",
+        "name": "support_status",
+        "type": "VARCHAR(16)",
+        "nullable": false,
+        "default": null,
+        "comment": "SUPPORTED / UNSUPPORTED / AMBIGUOUS"
+      },
+      {
+        "key": "",
+        "label": "원문",
+        "name": "source_text",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "생략하지 않은 해당 조건 원문"
+      },
+      {
+        "key": "",
+        "label": "원문 위치",
+        "name": "source_locator",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "공시 필드 경로 또는 공식 문서 위치"
+      },
+      {
+        "key": "",
+        "label": "조건 명세 버전",
+        "name": "schema_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "condition-definition-v1"
+      },
+      {
+        "key": "",
+        "label": "구조화 조건",
+        "name": "definition_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "원자 조건·결합·혜택·상한; 미지원은 빈 객체 허용"
+      },
+      {
+        "key": "",
+        "label": "미처리 사유",
+        "name": "unresolved_reasons",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'[]'::jsonb",
+        "comment": "미지원·모호함의 사유 코드 목록"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "정제 결과 확정 시점"
+      }
+    ],
+    "unique": [
+      "product_version_id, normalization_id, condition_key",
+      "id, product_version_id"
+    ],
+    "checks": [
+      "condition_role IN ('ELIGIBILITY', 'MAINTENANCE', 'BENEFIT', 'UNRESOLVED')",
+      "timing IN ('CURRENT', 'BEFORE_JOIN', 'AFTER_JOIN', 'MIXED', 'EXTERNAL', 'UNKNOWN')",
+      "support_status IN ('SUPPORTED', 'UNSUPPORTED', 'AMBIGUOUS')",
+      "jsonb_typeof(definition_json) = 'object'",
+      "jsonb_typeof(unresolved_reasons) = 'array'",
+      "length(btrim(source_text)) > 0",
+      "support_status = 'SUPPORTED' OR jsonb_array_length(unresolved_reasons) > 0"
+    ],
+    "indexes": [
+      "(support_status, created_at)"
+    ],
+    "notes": [
+      "공개 상품 정보만 저장하며 개인 상담 정보를 넣지 않는다.",
+      "사용된 조건의 의미·원문은 덮어쓰지 않는다. 규칙 개선 시 새 정제 실행과 조건 행을 만들고 과거 참조를 유지한다. 서버 지원 여부는 개인의 충족 여부가 아니다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_version_id",
+          "normalization_id"
+        ],
+        "parent": "product_normalizations",
+        "target": [
+          "product_version_id",
+          "normalization_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "product_condition_reviews",
+    "label": "미지원 상품 조건 검토 이력",
+    "group": "ai",
+    "purpose": "AI 보완·자동 검사·사람 후속 검토·규칙 반영을 공개 조건에 연결",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "검토 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "검토마다 새 행"
+      },
+      {
+        "key": "FK",
+        "label": "조건 ID",
+        "name": "product_condition_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "개인 상담이 아닌 공통 상품 조건"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "조건 소속 검증"
+      },
+      {
+        "key": "",
+        "label": "검토 주체",
+        "name": "reviewer_kind",
+        "type": "VARCHAR(12)",
+        "nullable": false,
+        "default": null,
+        "comment": "AI / RULE / HUMAN"
+      },
+      {
+        "key": "",
+        "label": "처리 상태",
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "PENDING / PASSED / FAILED / NEEDS_REVIEW / RULE_UPDATED"
+      },
+      {
+        "key": "",
+        "label": "검토 버전",
+        "name": "reviewer_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "모델·자동 검사·사람 검토 절차 버전"
+      },
+      {
+        "key": "",
+        "label": "해석 내용",
+        "name": "interpretation_json",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "공개 가능한 해석·필요 정보·근거; 내부 추론 제외"
+      },
+      {
+        "key": "",
+        "label": "검사 결과",
+        "name": "check_report",
+        "type": "JSONB",
+        "nullable": false,
+        "default": "'{}'::jsonb",
+        "comment": "검사 항목·근거·공개 판단 이유"
+      },
+      {
+        "key": "",
+        "label": "반영 규칙 버전",
+        "name": "resolved_rule_version",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null,
+        "comment": "RULE_UPDATED일 때 필수"
+      },
+      {
+        "key": "",
+        "label": "생성 시각",
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "검토 대기 또는 실행"
+      },
+      {
+        "key": "",
+        "label": "완료 시각",
+        "name": "completed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "default": null,
+        "comment": "PENDING 외 필수"
+      }
+    ],
+    "unique": [
+      "id, product_condition_id, product_version_id"
+    ],
+    "checks": [
+      "reviewer_kind IN ('AI', 'RULE', 'HUMAN')",
+      "status IN ('PENDING', 'PASSED', 'FAILED', 'NEEDS_REVIEW', 'RULE_UPDATED')",
+      "jsonb_typeof(interpretation_json) = 'object'",
+      "jsonb_typeof(check_report) = 'object'",
+      "status = 'PENDING' OR completed_at IS NOT NULL",
+      "status <> 'RULE_UPDATED' OR resolved_rule_version IS NOT NULL"
+    ],
+    "indexes": [
+      "(status, created_at)",
+      "(product_condition_id, created_at DESC)"
+    ],
+    "notes": [
+      "완료된 검토는 새 행으로 후속 기록한다. 특정 검토의 PASSED가 자동 공개나 가입 가능을 뜻하지 않는다. 공개 정책·근거 검사를 함께 만족해야 한다. 알림 채널·재시도·검토 주기는 미선정이다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "product_condition_id",
+          "product_version_id"
+        ],
+        "parent": "product_conditions",
+        "target": [
+          "id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      }
+    ]
+  },
+  {
+    "name": "recommendation_condition_evaluations",
+    "label": "추천 당시 조건별 판정",
+    "group": "recommendation",
+    "purpose": "조건별 조회·검토용 개인 판정; 당시 근거와 안내 보존",
+    "columns": [
+      {
+        "key": "PK",
+        "label": "판정 ID",
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": "IDENTITY",
+        "comment": "API 조건별 참조"
+      },
+      {
+        "key": "FK",
+        "label": "추천 실행",
+        "name": "recommendation_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "회원 삭제 대상"
+      },
+      {
+        "key": "FK",
+        "label": "추천 후보",
+        "name": "item_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "같은 추천·상품 버전"
+      },
+      {
+        "key": "FK",
+        "label": "상품 버전",
+        "name": "product_version_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "조건과 후보 소속 일치"
+      },
+      {
+        "key": "FK",
+        "label": "상품 조건",
+        "name": "product_condition_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null,
+        "comment": "당시 사용한 불변 조건"
+      },
+      {
+        "key": "FK",
+        "label": "사용 검토",
+        "name": "review_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null,
+        "comment": "미지원 조건 보완에 사용한 검토"
+      },
+      {
+        "key": "",
+        "label": "개인 충족 상태",
+        "name": "result",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "MET / NOT_MET / UNKNOWN / FUTURE / UNINTERPRETABLE"
+      },
+      {
+        "key": "",
+        "label": "혜택 처리",
+        "name": "benefit_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "default": null,
+        "comment": "APPLIED / EXCLUDED / POTENTIAL / NOT_APPLICABLE"
+      },
+      {
+        "key": "",
+        "label": "판정 주체",
+        "name": "evaluator_kind",
+        "type": "VARCHAR(12)",
+        "nullable": false,
+        "default": null,
+        "comment": "RULE / AI_ASSISTED"
+      },
+      {
+        "key": "",
+        "label": "판정 버전",
+        "name": "evaluator_version",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "실행한 규칙·정책 버전"
+      },
+      {
+        "key": "",
+        "label": "사유 코드",
+        "name": "reason_code",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "MISSING_INPUT / USER_DECLINED 등 조건 계약 참조"
+      },
+      {
+        "key": "",
+        "label": "당시 판단 근거",
+        "name": "evaluation_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "default": null,
+        "comment": "사용자 값·조건 역할·시점·근거 및 당시 공개 검사 결과"
+      },
+      {
+        "key": "",
+        "label": "표시 문구",
+        "name": "display_text",
+        "type": "TEXT",
+        "nullable": false,
+        "default": null,
+        "comment": "고객에게 보여준 당시 문구"
+      },
+      {
+        "key": "",
+        "label": "판정 시각",
+        "name": "evaluated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP",
+        "comment": "새 추천은 새 판정"
+      }
+    ],
+    "unique": [
+      "item_id, product_condition_id",
+      "id, item_id"
+    ],
+    "checks": [
+      "result IN ('MET', 'NOT_MET', 'UNKNOWN', 'FUTURE', 'UNINTERPRETABLE')",
+      "benefit_status IN ('APPLIED', 'EXCLUDED', 'POTENTIAL', 'NOT_APPLICABLE')",
+      "evaluator_kind IN ('RULE', 'AI_ASSISTED')",
+      "jsonb_typeof(evaluation_snapshot) = 'object'",
+      "benefit_status <> 'APPLIED' OR result = 'MET'",
+      "evaluator_kind <> 'AI_ASSISTED' OR review_id IS NOT NULL"
+    ],
+    "indexes": [],
+    "notes": [
+      "사용자 거절은 EXCLUDED와 USER_DECLINED로 남기며 객관적 미충족으로 바꾸지 않는다. FUTURE는 실행 의향과 달성 실적을 구분한다. 과거 판정과 표시 결과는 재계산·AI 재생성하지 않는다."
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "item_id",
+          "recommendation_id",
+          "product_version_id"
+        ],
+        "parent": "recommendation_items",
+        "target": [
+          "id",
+          "recommendation_id",
+          "product_version_id"
+        ],
+        "delete": "CASCADE",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "product_condition_id",
+          "product_version_id"
+        ],
+        "parent": "product_conditions",
+        "target": [
+          "id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
+        "deferred": false
+      },
+      {
+        "columns": [
+          "review_id",
+          "product_condition_id",
+          "product_version_id"
+        ],
+        "parent": "product_condition_reviews",
+        "target": [
+          "id",
+          "product_condition_id",
+          "product_version_id"
+        ],
+        "delete": "RESTRICT",
         "deferred": false
       }
     ]

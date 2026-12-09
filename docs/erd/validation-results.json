@@ -1,7 +1,7 @@
 {
-  "checked_date_kst": "2026-11-26",
+  "checked_date_kst": "2026-12-07",
   "engine": "PGlite in-memory PostgreSQL",
-  "schema_sha256": "6ae1fb3f74df1b71f6d47b79a376aaabee6f290205d8b08a224a692e2ca772bc",
+  "schema_sha256": "f882f47073aea88f909a340a127e328d630ea6bbd71ee7ce7bddd79534673a93",
   "pglite_version": "0.6.0",
   "checks": [
     {
@@ -97,16 +97,60 @@
       "status": "PASS"
     },
     {
+      "name": "Evaluation condition must belong to candidate product version",
+      "status": "PASS"
+    },
+    {
+      "name": "Review must belong to evaluated condition",
+      "status": "PASS"
+    },
+    {
+      "name": "Future benefit cannot be applied as achieved",
+      "status": "PASS"
+    },
+    {
+      "name": "AI assisted evaluation must reference review",
+      "status": "PASS"
+    },
+    {
+      "name": "Benefit preferences must be an array",
+      "status": "PASS"
+    },
+    {
+      "name": "Historical presentation must include required fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Historical prompts must be an array",
+      "status": "PASS"
+    },
+    {
+      "name": "Rule update must identify rule version",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported condition must preserve reason",
+      "status": "PASS"
+    },
+    {
+      "name": "Later public review does not replace historical evaluation or presentation",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending clarification keeps current conditions and existing presentation",
+      "status": "PASS"
+    },
+    {
       "name": "Member deletion cascades private graph but preserves public and other-member data",
       "status": "PASS"
     }
   ],
   "limitations": [
     "Not deployed to a standalone PostgreSQL 19 server.",
-    "No authenticated Finlife ingestion, application authorization, concurrency or AI accuracy tested."
+    "No actual OAuth login, token validation, authenticated Finlife ingestion, application authorization, concurrency or AI accuracy tested."
   ],
   "postgresql_version": "PostgreSQL 19.0 (PGlite 0.6.0) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
-  "table_count": 37,
+  "table_count": 40,
   "status": "PASS",
-  "check_count": 24
+  "check_count": 35
 }

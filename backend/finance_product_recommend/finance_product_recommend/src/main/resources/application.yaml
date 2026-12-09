@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: finance_product_recommend
+
+  config:
+    import: "optional:file:./.env[.properties]"
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finance_product_recommend
+    username: finance_app
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none

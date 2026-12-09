@@ -9,7 +9,7 @@ const {PGlite} = require(path.join(process.argv[2], '@electric-sql/pglite'));
 async function main() {
   const db = new PGlite();
   const checks=[];
-  const report={checked_date_kst:'2026-11-26', engine:'PGlite in-memory PostgreSQL',
+  const report={checked_date_kst:'2026-12-07', engine:'PGlite in-memory PostgreSQL',
     schema_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'schema.sql'))).digest('hex'),
     pglite_version:require(path.join(process.argv[2],'@electric-sql/pglite/package.json')).version,
     checks, limitations:['Not deployed to a standalone PostgreSQL 19 server.',
@@ -29,7 +29,7 @@ async function main() {
       await db.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));
       const count=await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
       report.table_count=count.rows[0].n;
-      assert.equal(report.table_count,37);
+      assert.equal(report.table_count,40);
     });
     const a='a'.repeat(64), b='b'.repeat(64), c='c'.repeat(64);
     await test('Insert connected public, private, RAG and recommendation sample graph',async()=>{
@@ -63,7 +63,14 @@ async function main() {
       INSERT INTO clarification_questions(consultation_id,proposal_id,question_message_id,status,answer_message_id,answered_at) VALUES(1,1,3,'ANSWERED',4,CURRENT_TIMESTAMP);
       INSERT INTO recommendations(consultation_id,condition_version_id,status,input_snapshot,algorithm_version,prompt_version,candidate_count,completed_at) VALUES(1,1,'COMPLETED','{}','v1','v1',1,CURRENT_TIMESTAMP),(2,2,'NO_MATCH','{}','v1','v1',0,CURRENT_TIMESTAMP);
       INSERT INTO recommendation_sources(recommendation_id,scope_id,run_id) VALUES(1,1,1),(2,1,1);
-      INSERT INTO recommendation_items(recommendation_id,collection_run_id,product_id,product_version_id,option_id,normalization_id,rank_no,product_snapshot,calculation_json,assumptions_json,rule_evidence_json) VALUES(1,1,1,1,1,1,1,'{}','{}','{}','{}');
+      INSERT INTO recommendation_items(recommendation_id,collection_run_id,product_id,product_version_id,option_id,normalization_id,rank_no,product_snapshot,calculation_json,assumptions_json,rule_evidence_json,candidate_group,presentation_version,presentation_snapshot) VALUES(1,1,1,1,1,1,1,'{}','{}','{}','{}','NEEDS_CONFIRMATION','v1','{"rate_breakdown":{"current_rate_percent":"3.1"},"unconfirmed_conditions":[],"follow_up_prompts":[]}');
+      INSERT INTO product_normalizations(product_version_id,field_group,normalization_id,is_current) VALUES(2,'TERMS_ALL',1,true);
+      INSERT INTO product_conditions(product_version_id,normalization_id,condition_key,condition_role,timing,support_status,source_text,source_locator,schema_version,definition_json,unresolved_reasons) VALUES
+      (1,1,'salary','BENEFIT','AFTER_JOIN','UNSUPPORTED','급여 이체 우대','spcl_cnd','v1','{}','["UNSUPPORTED_RULE"]'),
+      (1,1,'other','BENEFIT','CURRENT','SUPPORTED','다른 조건','spcl_cnd','v1','{}','[]'),
+      (2,1,'salary','BENEFIT','AFTER_JOIN','SUPPORTED','변경 조건','spcl_cnd','v1','{}','[]');
+      INSERT INTO product_condition_reviews(product_condition_id,product_version_id,reviewer_kind,status,reviewer_version,completed_at) VALUES(1,1,'AI','PASSED','test-v1',CURRENT_TIMESTAMP),(2,1,'RULE','PASSED','test-v1',CURRENT_TIMESTAMP);
+      INSERT INTO recommendation_condition_evaluations(recommendation_id,item_id,product_version_id,product_condition_id,review_id,result,benefit_status,evaluator_kind,evaluator_version,reason_code,evaluation_snapshot,display_text) VALUES(1,1,1,1,1,'FUTURE','POTENTIAL','AI_ASSISTED','test-v1','FUTURE_ACTION','{}','급여 이체 실적 추가 확인');
       INSERT INTO retrieval_evidence(recommendation_id,item_id,product_version_id,chunk_id,retrieval_rank,text_snapshot) VALUES(1,1,1,1,1,'12개월 조건');
       INSERT INTO recommendation_claims(recommendation_id,item_id,claim_no,claim_type,claim_text) VALUES(1,1,1,'DOCUMENT','12개월 조건과 일치');
       INSERT INTO claim_evidence(claim_id,evidence_id,recommendation_id,item_id) VALUES(1,1,1,1);
@@ -102,19 +109,40 @@ async function main() {
       assert.equal((await db.query('SELECT count(*)::int n FROM recommendation_items WHERE id=1')).rows[0].n,1);
       assert.equal((await db.query('SELECT count(*)::int n FROM product_options WHERE id=1')).rows[0].n,1);
     });
+    await bad('Evaluation condition must belong to candidate product version',"UPDATE recommendation_condition_evaluations SET product_condition_id=3,review_id=NULL,evaluator_kind='RULE' WHERE id=1",'23503');
+    await bad('Review must belong to evaluated condition',"UPDATE recommendation_condition_evaluations SET review_id=2 WHERE id=1",'23503');
+    await bad('Future benefit cannot be applied as achieved',"UPDATE recommendation_condition_evaluations SET benefit_status='APPLIED' WHERE id=1",'23514');
+    await bad('AI assisted evaluation must reference review',"UPDATE recommendation_condition_evaluations SET review_id=NULL WHERE id=1",'23514');
+    await bad('Benefit preferences must be an array',"UPDATE condition_versions SET benefit_preferences='{}' WHERE id=1",'23514');
+    await bad('Historical presentation must include required fields',"UPDATE recommendation_items SET presentation_snapshot='{}' WHERE id=1",'23514');
+    await bad('Historical prompts must be an array',`UPDATE recommendation_items SET presentation_snapshot='{"rate_breakdown":{},"unconfirmed_conditions":[],"follow_up_prompts":{}}' WHERE id=1`,'23514');
+    await bad('Rule update must identify rule version',"UPDATE product_condition_reviews SET status='RULE_UPDATED' WHERE id=1",'23514');
+    await bad('Unsupported condition must preserve reason',"UPDATE product_conditions SET unresolved_reasons='[]' WHERE id=1",'23514');
+    await test('Later public review does not replace historical evaluation or presentation',async()=>{
+      const before=(await db.query('SELECT presentation_snapshot FROM recommendation_items WHERE id=1')).rows[0];
+      await db.exec("INSERT INTO product_condition_reviews(product_condition_id,product_version_id,reviewer_kind,status,reviewer_version,resolved_rule_version,completed_at) VALUES(1,1,'RULE','RULE_UPDATED','test-v2','v2',CURRENT_TIMESTAMP)");
+      assert.deepEqual((await db.query('SELECT presentation_snapshot FROM recommendation_items WHERE id=1')).rows[0],before);
+      assert.equal((await db.query('SELECT review_id FROM recommendation_condition_evaluations WHERE id=1')).rows[0].review_id,1);
+    });
+    await test('Pending clarification keeps current conditions and existing presentation',async()=>{
+      const before=(await db.query('SELECT presentation_snapshot FROM recommendation_items WHERE id=1')).rows[0];
+      await db.exec(`UPDATE condition_proposals SET proposed_patch='{"needs_scope_confirmation":true}' WHERE id=1`);
+      assert.equal((await db.query('SELECT current_condition_id FROM consultations WHERE id=1')).rows[0].current_condition_id,1);
+      assert.deepEqual((await db.query('SELECT presentation_snapshot FROM recommendation_items WHERE id=1')).rows[0],before);
+    });
     await test('Member deletion cascades private graph but preserves public and other-member data',async()=>{
       await db.exec('BEGIN; DELETE FROM users WHERE id=1; COMMIT;');
       assert.equal((await db.query('SELECT count(*)::int n FROM oauth_accounts WHERE user_id=1')).rows[0].n,0);
       assert.equal((await db.query('SELECT count(*)::int n FROM oauth_accounts WHERE user_id=2')).rows[0].n,1);
       assert.equal((await db.query('SELECT count(*)::int n FROM oauth_providers')).rows[0].n,2);
-      for(const table of ['recommendation_items','retrieval_evidence','recommendation_claims','claim_evidence','condition_bank_rules','clarification_questions','condition_proposals']) {
+      for(const table of ['recommendation_condition_evaluations','recommendation_items','retrieval_evidence','recommendation_claims','claim_evidence','condition_bank_rules','clarification_questions','condition_proposals']) {
         assert.equal((await db.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n,0,table);
       }
       assert.equal((await db.query('SELECT count(*)::int n FROM condition_versions WHERE consultation_id=1')).rows[0].n,0);
       assert.equal((await db.query('SELECT count(*)::int n FROM consultation_messages WHERE consultation_id=1')).rows[0].n,0);
       assert.equal((await db.query('SELECT count(*)::int n FROM recommendations WHERE consultation_id=1')).rows[0].n,0);
       for(const table of ['users','consultations','recommendations']) assert.equal((await db.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n,1,table);
-      for(const [table,count] of [['products',1],['product_versions',2],['rag_documents',2],['rag_chunks',2],['normalization_results',1]]) {
+      for(const [table,count] of [['product_conditions',3],['product_condition_reviews',3],['products',1],['product_versions',2],['rag_documents',2],['rag_chunks',2],['normalization_results',1]]) {
         assert.equal((await db.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n,count,table);
       }
     });
