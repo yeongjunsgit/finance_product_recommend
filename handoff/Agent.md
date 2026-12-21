@@ -1,6 +1,6 @@
 # AI 금융상품 추천 서비스 인수인계
 
-최종 갱신일: 2026-12-07 (한국 시간)
+최종 갱신일: 2026-12-21 (한국 시간)
 
 ## 필수 학습 원칙
 
@@ -18,6 +18,10 @@
 3. [변경 경과](../docs/CHANGELOG.md)를 읽는다. 과거 내역이 필요할 때만 [정리 전 인수인계](../study/tmp/handoff_2026-12-01_정리전.md)를 참고한다.
 
 ## 현재 상태와 이번 완료
+
+- 2026-12-21 사용자가 첫 문서 PR 생성을 승인했다. 개인 TIL은 이번 PR에서 제외한다. 승인 범위는 이번 PR이며 최종 병합은 사용자가 한다.
+
+- 2026-12-17 [Git 브랜치와 PR 운영 의도](../docs/intent/git-pr-workflow.md)를 AGENTS.md에 연결하고 [기존 6개 커밋 리뷰](../study/git-pr-baseline-review.md)를 기록했다. API 예시·ERD 산출물 검사는 통과했다. 백엔드는 학습용 V1과 JPA 예시가 이미 있으며 실행 성공은 확인하지 않았다.
 
 - 2026-12-07 로컬 DB 학습 진행: 사용자 보고로 기존 PostgreSQL 17·5432 서버에 finance_app 계정과 프로젝트 DB를 생성하고 접속했다. 비밀번호 인증 오류(28P01) 후 DB 이름 오타에 따른 3D000을 해결했으며, 사용자가 DB 이름 변경 후 `Started FinanceProductRecommendApplication` 로그를 공유했다. Spring 시작 성공은 사용자 로그 근거이며 에이전트가 실행한 검증은 아니다. 다음 학습은 작은 예시의 Flyway 테이블 생성과 저장·조회다. 전체 ERD의 PostgreSQL 17 호환성과 서비스 기능은 아직 검증하지 않았다.
 
@@ -61,7 +65,9 @@
 
 ## 다음 작업
 
-가장 최근 요청은 [로컬 PostgreSQL 설치·Spring 연결 학습 안내](../docs/intent/local-postgresql-spring-learning.md)다. 다음 턴에 Windows 직접 설치와 기존 Spring 프로젝트 연결 안내를 시작한다. 목적·설치 방식은 재질문하지 않는다. 실제 설치 버전·호환성은 공식 근거로 확인하며 설치·예시 저장/조회 성공은 실행 증거로 구분한다. 의도 확정 턴에는 구현 계획·코드를 작성하지 않았다.
+`docs/pr-workflow` → `master`의 [PR 상태와 리뷰](https://github.com/yeongjunsgit/finance_product_recommend/pulls?q=is%3Apr+head%3Adocs%2Fpr-workflow)를 확인하고 사용자 검토와 병합을 이어간다. 후속 개선 후보는 리뷰 문서에 기록했다. 기존 TIL 변경을 섞지 않는다.
+
+[로컬 PostgreSQL·Spring 연결 학습](../docs/intent/local-postgresql-spring-learning.md)은 사용자 보고로 Spring 시작까지 확인했다. 남은 학습은 Flyway 예시 테이블과 저장·조회다.
 
 [소규모 실제 운영 기술 검토 의도](../docs/intent/small-service-operations-stack-review.md)에 따른 초기 추천을 완료했다. 후속 질문은 이 검토를 바탕으로 진행한다. 확정된 목표·예산은 반복 질문하지 않는다. 실제 채택 시 공급자/지역·자원 크기·AI 모델과 사용량·백업 복구 목표·보존 정책 등 새 선택은 확인해야 한다. 실제 배포·결제·구현은 이번 검토 범위 밖이다.
 
@@ -83,4 +89,4 @@ API 요약을 검토하며 기존 상세 초안의 가정과 상품군별 입력
 - 저장소 루트를 열고 이 파일부터 읽는다. 글로벌 interview-me는 PC별 설치가 필요하다. 현재 PC 경로는 C:/Users/yeong/.codex/skills/interview-me이며 적용 전 SKILL.md를 읽는다.
 - 명확한 요청은 바로 수행한다. 방향이 달라지는 정보가 부족하면 AGENTS.md에 따라 인터뷰 후 의도 파일을 저장하고 그 턴을 종료한다. 이미 확인된 의도의 후속 실행을 다시 인터뷰하지 않는다.
 - 문서 변경 시 docs/CHANGELOG.md, 현재 기준과 관련 원본, 이 파일의 상태/다음 작업을 함께 갱신한다. 학습 설명은 study에 둔다.
-- 이번 작업은 커밋·푸시하지 않았다. 다른 PC에 동기화하려면 변경 파일을 함께 커밋·푸시해야 한다. API 키·실사용자 데이터를 Git에 넣지 않는다.
+- 다른 PC에서 재개하기 전에 원격 반영 여부를 확인한다. API 키·실사용자 데이터를 Git에 넣지 않는다.
